@@ -13,7 +13,7 @@ public class Chambre {
     public static final int RESSOURCE = 4;
     public static final int CLE = 5;
    
-    
+    private Mission mission;
     
     private final int id;
     private final String nom;
@@ -149,7 +149,7 @@ public class Chambre {
     }
     
     
- // Ajouter une cle
+    // Ajouter une cle
     public void ajouterCle(Ressource ressource) {
         ressources.add(ressource);
         
@@ -161,6 +161,8 @@ public class Chambre {
                 && grille[y][x] == CASE_LIBRE) {
         	grille[y][x] = CLE;
         }
+
+        
     }
     
     
@@ -391,6 +393,13 @@ public class Chambre {
 
     public ZoneQuestionnaire getZoneQuestionnaire() {
         return zoneQuestionnaire;
+    }
+    public void setMission(Mission mission) {
+            this.mission = mission;
+        }
+
+    public Mission getMission() {
+        return mission;
     }
 
 }
