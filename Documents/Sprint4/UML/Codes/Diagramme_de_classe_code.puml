@@ -1,0 +1,346 @@
+@startuml
+title Diagramme de classes global - Sprint 4
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+' =========================
+' GESTION GENERALE DU JEU
+' =========================
+
+package "Gestion du jeu" {
+
+class LabyrintheGame {
+  - labyrinthe : Labyrinthe
+  - heros : Heros
+  - gestionnaireProgression : GestionnaireProgression
+  - gestionnaireCombat : GestionnaireCombat
+  - partieTerminee : boolean
+
+  + evolve(cmd : Cmd)
+  + verifierTransition()
+  + verifierFinPartie()
+  + verifierZoneQuestionnaire()
+  + verifierInteractions()
+}
+
+class Labyrinthe {
+  - chambres : List<Chambre>
+  - chambreCourante : Chambre
+
+  + getChambreActuelle() : Chambre
+  + changerChambre(id : int)
+  + retournerChambrePrecedente()
+  + getChambrePrecedente() : Chambre
+}
+
+class Chambre {
+  - id : int
+  - nom : String
+  - grille : int[][]
+  - mission : Mission
+  - porte : Porte
+  - monstres : List<Monstre>
+  - ressources : List<Ressource>
+  - pieges : List<Piege>
+
+  + verifierMission() : boolean
+  + verifierCollision()
+  + verifierRessource()
+  + verifierPiege()
+  + obtenirPositionInitiale()
+}
+
+class Heros {
+  - positionX : int
+  - positionY : int
+  - nombreCoeurs : int = 4
+  - inventaire : Inventaire
+
+  + deplacer()
+  + attaquer(monstre : Monstre)
+  + perdreCoeur()
+  + soigner()
+  + estVivant() : boolean
+  + collecter(ressource : Ressource)
+  + obtenirPositionInitiale()
+}
+
+class ConstructeurChambres {
+  + creerChambre(id : int) : Chambre
+}
+
+LabyrintheGame --> Labyrinthe
+LabyrintheGame --> Heros
+LabyrintheGame --> GestionnaireProgression
+LabyrintheGame --> GestionnaireCombat
+Labyrinthe "1" *-- "4" Chambre
+ConstructeurChambres ..> Chambre : construit
+}
+
+' =========================
+' MISSIONS ET PROGRESSION
+' =========================
+
+package "Missions et progression" {
+
+abstract class Mission {
+  # objectifAtteint : boolean
+  + verifierObjectif(heros : Heros, chambre : Chambre) : boolean
+  + estReussie() : boolean
+}
+
+class MissionDestructionObstacles
+class MissionEliminationMonstres {
+  - nombreCible : int
+  - nombreElimine : int
+}
+class MissionVolcan
+class MissionFinale
+
+class GestionnaireProgression {
+  - idChambreActuelle : int
+  - missionTerminee : boolean
+  - questionnaireReussi : boolean
+  - cleObtenue : boolean
+
+  + verifierMission()
+  + validerMission()
+  + lancerQuestionnaire()
+  + attribuerCle()
+  + autoriserTransition() : boolean
+  + passerChambreSuivante()
+}
+
+class Porte {
+  - estVisible : boolean
+  - estOuverte : boolean
+  + apparaitre()
+  + ouvrir(possedeCle : boolean) : boolean
+}
+
+Mission <|-- MissionDestructionObstacles
+Mission <|-- MissionEliminationMonstres
+Mission <|-- MissionVolcan
+Mission <|-- MissionFinale
+
+Chambre "1" *-- "1" Mission
+Chambre "1" *-- "0..1" Porte
+GestionnaireProgression --> Mission
+GestionnaireProgression --> Porte
+GestionnaireProgression --> Questionnaire
+GestionnaireProgression --> Labyrinthe
+}
+
+' =========================
+' QUESTIONNAIRES
+' =========================
+
+package "Questionnaires" {
+
+class Questionnaire {
+  - questions : List<Question>
+  - questionActuelle : Question
+  - reussi : boolean
+
+  + repondre(reponse : String) : boolean
+  + getQuestionActuelle() : Question
+  + estReussi() : boolean
+}
+
+class Question {
+  - enonce : String
+  - type : TypeQuestion
+  - categorie : Categorie
+  - propositions : List<String>
+  - bonneReponse : String
+
+  + verifierReponse(reponse : String) : boolean
+}
+
+class BanqueQuestions {
+  - questions : EnumMap
+  + ajouterQuestion(question : Question)
+  + obtenirQuestionAleatoire(categorie : Categorie) : Question
+}
+
+enum TypeQuestion {
+  QCM
+  VRAI_FAUX
+}
+
+enum Categorie {
+  MATHEMATIQUES
+  CULTURE_GENERALE
+  ACL
+}
+
+class ZoneQuestionnaire {
+  - x : int
+  - y : int
+  - accessible : boolean
+  + contientHeros(x : int, y : int) : boolean
+  + rendreAccessible()
+}
+
+Questionnaire "1" *-- "1..*" Question
+BanqueQuestions o-- "0..*" Question
+Question --> TypeQuestion
+Question --> Categorie
+Questionnaire --> Categorie
+Chambre "1" *-- "0..1" ZoneQuestionnaire
+}
+
+' =========================
+' COMBATS ET MONSTRES
+' =========================
+
+package "Combats et monstres" {
+
+abstract class Monstre {
+  # positionX : int
+  # positionY : int
+  # pointsDeVie : int
+  # difficulte : String
+  # zoneDeplacement : Zone
+  # zoneDetection : Zone
+
+  + seDeplacerAleatoirement()
+  + detecterHeros(heros : Heros) : boolean
+  + poursuivreHeros(heros : Heros)
+  + recevoirDegats(degats : int)
+  + estElimine() : boolean
+}
+
+class Zombie
+class MonstreFacile
+class MonstreIntermediaire
+class MonstreDifficile
+class Chevalier
+
+class GestionnaireCombat {
+  + calculerDegats(heros : Heros, monstre : Monstre) : int
+  + attaquer(heros : Heros, monstre : Monstre)
+  + verifierElimination(monstre : Monstre) : boolean
+}
+
+class Zone {
+  - limites : Rectangle
+  + contient(x : int, y : int) : boolean
+}
+
+Monstre <|-- Zombie
+Monstre <|-- MonstreFacile
+Monstre <|-- MonstreIntermediaire
+Monstre <|-- MonstreDifficile
+Monstre <|-- Chevalier
+
+Monstre --> Zone : déplacement
+Monstre --> Zone : détection
+Chambre "1" o-- "0..*" Monstre
+GestionnaireCombat --> Monstre
+GestionnaireCombat --> Heros
+GestionnaireCombat --> Chambre
+GestionnaireCombat --> Mission
+}
+
+' =========================
+' RESSOURCES, INVENTAIRE ET PIEGES
+' =========================
+
+package "Ressources et vies" {
+
+class Inventaire {
+  - nombreCristaux : int
+  - armes : List<Arme>
+  - potions : List<Potion>
+  - possedeCle : boolean
+
+  + ajouterCristal()
+  + ajouterArme(arme : Arme)
+  + ajouterPotion(potion : Potion)
+  + ajouterCle()
+  + utiliserPotion()
+  + possedeCle() : boolean
+}
+
+abstract class Ressource {
+  # positionX : int
+  # positionY : int
+  + appliquerEffet(heros : Heros)
+}
+
+class Cristal
+class Arme {
+  - puissance : int
+}
+class Potion {
+  - soin : int
+}
+class RessourceDangereuse {
+  - degats : int
+}
+
+class Piege {
+  - positionX : int
+  - positionY : int
+  - degats : int
+  + declencher(heros : Heros, chambre : Chambre)
+}
+
+Ressource <|-- Cristal
+Ressource <|-- Arme
+Ressource <|-- Potion
+Ressource <|-- RessourceDangereuse
+
+Heros "1" *-- "1" Inventaire
+Inventaire o-- "0..*" Arme
+Inventaire o-- "0..*" Potion
+Chambre "1" o-- "0..*" Ressource
+Chambre "1" o-- "0..*" Piege
+Ressource ..> Heros : applique un effet
+Piege --> Heros : inflige des dégâts
+}
+
+' =========================
+' INTERFACE GRAPHIQUE
+' =========================
+
+package "Interface graphique" {
+
+class LabyrintheController {
+  - game : LabyrintheGame
+  + getCommand()
+  + afficherQuestionnaire()
+}
+
+class LabyrinthePainter {
+  - game : LabyrintheGame
+  + draw(im : BufferedImage)
+  + dessinerHeros()
+  + dessinerMonstres()
+  + dessinerRessources()
+  + dessinerCoeurs()
+  + dessinerPrincesse()
+}
+
+class Princesse
+
+LabyrintheController --> LabyrintheGame
+LabyrinthePainter --> LabyrintheGame
+}
+
+' =========================
+' RELATIONS DE COORDINATION
+' =========================
+
+Mission ..> Monstre : objectifs d'élimination
+Mission ..> Piege : mission volcan
+MissionFinale ..> Chevalier
+MissionFinale ..> Princesse
+LabyrinthePainter ..> Heros
+LabyrinthePainter ..> Monstre
+LabyrinthePainter ..> Princesse
+LabyrinthePainter ..> Inventaire
+@enduml

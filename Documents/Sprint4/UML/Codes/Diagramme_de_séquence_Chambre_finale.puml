@@ -1,0 +1,87 @@
+@startuml
+title Sprint 4 - Chambre finale, combats par vagues et victoire
+
+actor Joueur
+participant LabyrintheGame
+participant Labyrinthe
+participant Chambre
+participant MissionFinale
+participant Heros
+participant GestionnaireCombat
+participant Monstre
+participant Chevalier
+participant Princesse
+participant LabyrinthePainter
+
+== Entrée dans la chambre finale ==
+
+Joueur -> LabyrintheGame : entrerDansChambreFinale()
+LabyrintheGame -> Labyrinthe : getChambreActuelle()
+Labyrinthe --> LabyrintheGame : Chambre 4
+
+LabyrintheGame -> MissionFinale : demarrerMission()
+MissionFinale --> LabyrintheGame : mission démarrée
+
+== Apparition et élimination des monstres par vagues ==
+
+loop Pour chaque vague de monstres
+
+    MissionFinale -> Chambre : faireApparaitreVague(numeroVague)
+    Chambre --> MissionFinale : monstres apparus
+
+    MissionFinale -> LabyrinthePainter : dessinerMonstres()
+    LabyrinthePainter --> MissionFinale : affichage actualisé
+
+    loop Tant qu'il reste des monstres dans la vague
+        Joueur -> LabyrintheGame : attaquer(monstre)
+        LabyrintheGame -> Heros : attaquer(monstre)
+        Heros -> GestionnaireCombat : attaquer(heros, monstre)
+        GestionnaireCombat -> Monstre : recevoirDegats(degats)
+        Monstre --> GestionnaireCombat : état du monstre
+
+        alt Monstre éliminé
+            GestionnaireCombat -> Chambre : retirerMonstre(monstre)
+            GestionnaireCombat -> MissionFinale : mettreAJourVague()
+        else Monstre encore vivant
+            GestionnaireCombat --> LabyrintheGame : continuerCombat()
+        end
+    end
+
+    MissionFinale -> MissionFinale : verifierVagueTerminee()
+
+end
+
+== Combat contre le chevalier ==
+
+MissionFinale -> Chambre : faireApparaitreChevalier()
+Chambre --> MissionFinale : chevalier apparu
+
+MissionFinale -> LabyrinthePainter : dessinerChevalier()
+LabyrinthePainter --> MissionFinale : chevalier affiché
+
+loop Tant que le chevalier n'est pas éliminé
+    Joueur -> LabyrintheGame : attaquer(chevalier)
+    LabyrintheGame -> Heros : attaquer(chevalier)
+    Heros -> GestionnaireCombat : attaquer(heros, chevalier)
+    GestionnaireCombat -> Chevalier : recevoirDegats(degats)
+    Chevalier --> GestionnaireCombat : état du chevalier
+    GestionnaireCombat -> GestionnaireCombat : verifierElimination(chevalier)
+end
+
+GestionnaireCombat --> MissionFinale : chevalier éliminé
+
+== Libération de la princesse ==
+
+MissionFinale -> MissionFinale : verifierObjectifFinal()
+MissionFinale --> LabyrintheGame : objectif final atteint
+
+LabyrintheGame -> Princesse : liberer()
+Princesse --> LabyrintheGame : princesse libérée
+
+LabyrintheGame -> LabyrinthePainter : afficherPrincesse()
+LabyrinthePainter --> LabyrintheGame : princesse affichée
+
+LabyrintheGame -> LabyrintheGame : terminerPartie()
+LabyrintheGame -> LabyrinthePainter : afficherEcranVictoire()
+LabyrinthePainter --> Joueur : afficher victoire
+@enduml

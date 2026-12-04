@@ -22,4 +22,30 @@ public class GestionnaireCombat {
     public boolean verifierElimination(Monstre monstre) {
         return monstre.estElimine();
     }
+
+    /**
+     * Attaque un monstre et indique s'il vient d'être éliminé.
+     *
+     * @return true si cette attaque a éliminé le monstre,
+     *         false sinon.
+     */
+    public boolean attaquerEtVerifierElimination(
+            Heros heros, Monstre monstre) {
+
+        // Impossible d'attaquer un monstre déjà éliminé
+        if (monstre.estElimine()) {
+            return false;
+        }
+
+        // Le héros doit être à portée
+        if (!estAPortee(heros, monstre)) {
+            return false;
+        }
+
+        // Infliger les dégâts
+        monstre.recevoirDegats(calculerDegats(heros, monstre));
+
+        // Retourner true uniquement si cette attaque l'a éliminé
+        return monstre.estElimine();
+    }
 }
