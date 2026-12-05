@@ -191,6 +191,9 @@ private static final TypeRessource[][] CLE = {
         // Ajouter une zone de questionnaire au centre de la chambre
         if (id != 3) {
             ajouterZoneCentrale(chambre, grille);
+            if (id == 0) {
+                ajouterObstaclesAutourQuestionnaire(chambre);
+            }
         }
 
         // Ajouter une porte de sortie pour les chambres 0, 1 et 2
@@ -202,13 +205,31 @@ private static final TypeRessource[][] CLE = {
         ajouterMonstres(chambre);
 
         if (id == 0) {
-            chambre.setMission(
-                    new MissionDestructionObstacles(chambre.getNombreObstacles()));
+            chambre.setMission(new MissionDestructionObstacles());
         } else if (id == 1) {
             chambre.setMission(new MissionEliminationMonstres());
         }
 
         return chambre;
+    }
+
+    private static void ajouterObstaclesAutourQuestionnaire(Chambre chambre) {
+        ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
+        int[] dx = {0, 0, -1, 1};
+        int[] dy = {-1, 1, 0, 0};
+
+        for (int i = 0; i < dx.length; i++) {
+            int x = zone.getX() + dx[i];
+            int y = zone.getY() + dy[i];
+
+            if (x >= 0 && x < chambre.getLargeur()
+                    && y >= 0 && y < chambre.getHauteur()
+                    && chambre.getGrille()[y][x] == Chambre.CASE_LIBRE) {
+                chambre.ajouterDecor(
+                        new Decor(TypeDecor.ARBRE_VERT, x, y)
+                );
+            }
+        }
     }
 
 

@@ -15,7 +15,7 @@ Les quatre chambres sont organisées autour des thèmes suivants :
 - **Chambre 3 — Le volcan :** traverser une zone volcanique en évitant les pièges et les ressources dangereuses.
 - **Chambre 4 — Le sommet enneigé :** affronter différents groupes de monstres, vaincre le chevalier et libérer la princesse.
 
-Au cours de son aventure, le héros pourra également collecter différentes ressources, notamment des cristaux, des armes et des potions. Il devra accomplir les missions associées aux chambres et réussir les éventuels questionnaires pour obtenir les clés nécessaires à l'ouverture des portes et à la poursuite de son parcours.
+Au cours de son aventure, le héros pourra également collecter différentes ressources, notamment des clés, des cristaux, des armes et des potions. Il devra accomplir les missions associées aux chambres, réussir les questionnaires et récupérer les clés présentes dans les chambres pour franchir les portes et poursuivre son parcours.
 
 Le jeu évolue progressivement à travers plusieurs sprints de développement, avec l'intégration de nouveaux environnements graphiques, de mécaniques de jeu et de fonctionnalités permettant d'enrichir l'expérience du joueur.
 

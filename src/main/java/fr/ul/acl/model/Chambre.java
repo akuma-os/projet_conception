@@ -99,10 +99,6 @@ public class Chambre {
 
         grille[y][x] = CASE_LIBRE;
         decors.removeIf(decor -> decor.getX() == x && decor.getY() == y);
-        if (mission instanceof MissionDestructionObstacles) {
-            ((MissionDestructionObstacles) mission)
-                    .enregistrerObstacleDetruit(x, y);
-        }
         return true;
     }
 

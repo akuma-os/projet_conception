@@ -50,9 +50,16 @@ public class LabyrintheGame implements Game {
         Chambre chambreActuelle = labyrinthe.getChambreActuelle();
         gestionnaireProgression.verifierMission(heros, chambreActuelle);
 
+        actualiserAccesChambre(chambreActuelle);
+    }
+
+    private void actualiserAccesChambre(Chambre chambre) {
+        if (gestionnaireProgression.estZoneQuestionnaireAccessible()) {
+            chambre.rendreZoneQuestionnaireAccessible();
+        }
+
         if (gestionnaireProgression.estPorteAccessible()) {
-            chambreActuelle.rendrePorteAccessible();
-            chambreActuelle.rendreZoneQuestionnaireAccessible();
+            chambre.rendrePorteAccessible();
         }
     }
 
@@ -74,18 +81,22 @@ public class LabyrintheGame implements Game {
             return;
         }
 
-        if (chambreActuelle.estDansZoneQuestionnaire(
-                heros.getX(), heros.getY())) {
+        boolean herosDansZone = chambreActuelle.estDansZoneQuestionnaire(
+                heros.getX(), heros.getY());
 
-            if (!questionnaireDeclenche) {
-
-                gestionnaireProgression.lancerQuestionnaire();
-
-                questionnaireDeclenche = true;
-                questionnaireEnAttente = true;
-
-                System.out.println("Zone de questionnaire atteinte !");
+        if (!herosDansZone) {
+            if (!gestionnaireProgression.estQuestionnaireReussi()) {
+                questionnaireDeclenche = false;
             }
+            return;
+        }
+
+        if (!questionnaireDeclenche) {
+            gestionnaireProgression.lancerQuestionnaire();
+            questionnaireDeclenche = true;
+            questionnaireEnAttente = true;
+
+            System.out.println("Zone de questionnaire atteinte !");
         }
     }
     private void verifierTransition() {
@@ -99,9 +110,9 @@ public class LabyrintheGame implements Game {
         if (chambreActuelle.estPorte(x, y)) {
 
             // Le passage est autorisé uniquement si le questionnaire
-            // a été validé et que la progression autorise la transition
+            // a été validé et que le héros possède la clé du niveau
             if (gestionnaireProgression.estQuestionnaireReussi()
-                    && gestionnaireProgression.autoriserTransition()) {
+                    && gestionnaireProgression.autoriserTransition(heros)) {
 
                 int idChambreActuelle = chambreActuelle.getId();
 
@@ -110,7 +121,7 @@ public class LabyrintheGame implements Game {
                     int nouvelId = idChambreActuelle + 1;
 
                     boolean progressionValidee =
-                            gestionnaireProgression.passerChambreSuivante();
+                            gestionnaireProgression.passerChambreSuivante(heros);
 
                     if (progressionValidee) {
 
@@ -143,7 +154,7 @@ protected boolean InteractionRessource () {
     	
     	
     	
-		if(potionObtenus || armeObtenus) {
+		if(potionObtenus || armeObtenus || cleObtenus) {
 			if (heros.getInventaire().estPlein()) {
 				return false;
 			}
@@ -155,7 +166,12 @@ protected boolean InteractionRessource () {
     		//interaction clé
     		if(cleObtenus) {
     		System.out.println("Heros a toucher clé");
-    		
+
+            if (!heros.getInventaire().ajouterItem(type)) {
+                throw new IllegalStateException(
+                        "Impossible d'ajouter la clé à l'inventaire.");
+            }
+
     		SetAffichePorte(true);
     		return true;
     		
@@ -235,7 +251,7 @@ public void utiliserItem(int index) {
                 break;
 
             case ATTACK:
-                attaquerMonstre();
+                attaquer();
                 break;
 
             case IDLE:
@@ -292,6 +308,16 @@ public void utiliserItem(int index) {
                 return;
             }
         }}
+
+    private void attaquer() {
+        int cibleX = heros.getX() + heros.getDirectionX();
+        int cibleY = heros.getY() + heros.getDirectionY();
+
+        if (!detruireObstacle(cibleX, cibleY)) {
+            attaquerMonstre();
+        }
+    }
+
     // Indique au contrôleur qu'un questionnaire doit être affiché
     public boolean estQuestionnaireEnAttente() {
         return questionnaireEnAttente;
@@ -304,8 +330,11 @@ public void utiliserItem(int index) {
 
     // Transmettre la réponse du joueur au gestionnaire
     public boolean repondreQuestionnaire(String reponse) {
-
-        return gestionnaireProgression.repondreQuestionnaire(reponse);
+        boolean correcte = gestionnaireProgression.repondreQuestionnaire(reponse);
+        if (correcte) {
+            actualiserAccesChambre(labyrinthe.getChambreActuelle());
+        }
+        return correcte;
     }
 
     // Vérifier si le questionnaire est réussi
