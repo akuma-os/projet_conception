@@ -27,7 +27,7 @@ public class LabyrintheGame implements Game {
     }
     
     
-	  public boolean RessourceEstTouche = false;
+	public boolean RessourceEstTouche = false;
     private GestionnaireProgression gestionnaireProgression;
     private Heros heros;
     private Labyrinthe labyrinthe;
@@ -171,13 +171,26 @@ public class LabyrintheGame implements Game {
                 }
                 
                 //interaction cristaux
-                if(cristalObtenus) {
+                                
+                if (cristalObtenus) {
                     System.out.println("Heros a toucher cristal !");
+
+                    // Ajouter le cristal à l'inventaire du héros
                     heros.getInventaire().ajouterItem(type);
                     heros.ajouterCristal(1);
+
+                    // Mettre à jour la progression de MissionVolcan
+                    if (chambreActuelle.getId() == 2) {
+                        Mission mission = chambreActuelle.getMission();
+
+                        if (mission instanceof MissionVolcan) {
+                            ((MissionVolcan) mission).enregistrerCristalCollecte();
+                        }
+                    }
+
                     System.out.println(heros.getMineralsQuantity());
                     return true;
-                    }
+                }
                 
             
                 
@@ -216,6 +229,13 @@ public class LabyrintheGame implements Game {
                 }
             case ARME :
                 heros.getInventaire().retirerIndexItem(index);
+                break;
+            case POTION_EMPOISONNEE:
+
+                // Retirer les cristaux de l'inventaire du héros
+                // et récupérer la quantité réellement perdue.
+
+                // Mettre à jour le compteur de MissionVolcan
                 break;
             default:
                 break;
