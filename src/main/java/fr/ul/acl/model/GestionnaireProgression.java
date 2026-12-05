@@ -73,8 +73,25 @@ public class GestionnaireProgression {
     // 1. VERIFIER LA MISSION
     // =====================================================
 
-    public void verifierMission() {
+    public boolean verifierMission(Heros heros, Chambre chambre) {
+        if (heros == null || chambre == null) {
+            throw new IllegalArgumentException(
+                    "Le héros et la chambre ne peuvent pas être nuls.");
+        }
+        if (chambre.getId() != idChambreActuelle) {
+            return false;
+        }
 
+        Mission mission = chambre.getMission();
+        if (mission == null || !mission.verifierObjectif(heros, chambre)) {
+            return false;
+        }
+
+        validerMission();
+        return true;
+    }
+
+    public void verifierMission() {
         if (missionTerminee) {
             rendrePorteAccessible();
         }
@@ -167,7 +184,7 @@ public class GestionnaireProgression {
     // MISSION TERMINEE
     // =====================================================
 
-    public void validerMission() {
+    private void validerMission() {
 
         missionTerminee = true;
 

@@ -44,31 +44,27 @@ public class LabyrintheGame implements Game {
             new GestionnaireProgression(banqueQuestions);
         this.questionnaireDeclenche = false;
         this.questionnaireEnAttente = false;
-         // TEST TEMPORAIRE : mission considérée comme terminée
-        validerMissionActuelle();
     }
 
-    // Appelée lorsque la mission de la chambre actuelle est terminée
-    public void validerMissionActuelle() {
+    public void verifierMissionActuelle() {
+        Chambre chambreActuelle = labyrinthe.getChambreActuelle();
+        gestionnaireProgression.verifierMission(heros, chambreActuelle);
 
-        // 1. Le gestionnaire valide la mission
-        gestionnaireProgression.validerMission();
-
-        // 2. Si la porte devient accessible,
-        // on la rend réellement visible dans la chambre
         if (gestionnaireProgression.estPorteAccessible()) {
-
-            Chambre chambreActuelle =
-                    labyrinthe.getChambreActuelle();
-
             chambreActuelle.rendrePorteAccessible();
             chambreActuelle.rendreZoneQuestionnaireAccessible();
         }
     }
-    // Simuler la fin de mission pour les tests
-    public void simulerMissionTerminee() {
-        validerMissionActuelle();
+
+    public boolean detruireObstacle(int x, int y) {
+        boolean detruit = labyrinthe.getChambreActuelle()
+                .detruireObstacle(x, y);
+        if (detruit) {
+            verifierMissionActuelle();
+        }
+        return detruit;
     }
+
     private void verifierZoneQuestionnaire() {
 
         Chambre chambreActuelle = labyrinthe.getChambreActuelle();
@@ -124,8 +120,6 @@ public class LabyrintheGame implements Game {
 
                         questionnaireDeclenche = false;
                         questionnaireEnAttente = false;
-
-                        simulerMissionTerminee();
                     }
                 }
             }
@@ -249,6 +243,7 @@ public void utiliserItem(int index) {
                 break;
         }
         // Vérifier si le héros est entré dans la zone de questionnaire
+        verifierMissionActuelle();
         verifierZoneQuestionnaire();
 
         // Vérifier ensuite la porte

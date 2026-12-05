@@ -201,6 +201,13 @@ private static final TypeRessource[][] CLE = {
 
         ajouterMonstres(chambre);
 
+        if (id == 0) {
+            chambre.setMission(
+                    new MissionDestructionObstacles(chambre.getNombreObstacles()));
+        } else if (id == 1) {
+            chambre.setMission(new MissionEliminationMonstres());
+        }
+
         return chambre;
     }
 
