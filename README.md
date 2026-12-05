@@ -15,7 +15,7 @@ Les quatre chambres sont organisées autour des thèmes suivants :
 - **Chambre 3 — Le volcan :** traverser une zone volcanique en évitant les pièges et les ressources dangereuses.
 - **Chambre 4 — Le sommet enneigé :** affronter différents groupes de monstres, vaincre le chevalier et libérer la princesse.
 
-Au cours de son aventure, le héros pourra également collecter différentes ressources, notamment des clés, des cristaux, des armes et des potions. Il devra accomplir les missions associées aux chambres, réussir les questionnaires et récupérer les clés présentes dans les chambres pour franchir les portes et poursuivre son parcours.
+Au cours de son aventure, le héros pourra également collecter différentes ressources, notamment des clés, des cristaux, des armes et des potions. Il devra accomplir les missions associées aux chambres et réussir les questionnaires pour déverrouiller les portes. Les clés trouvées sur la carte sont des ressources facultatives et ne conditionnent pas le passage.
 
 Le jeu évolue progressivement à travers plusieurs sprints de développement, avec l'intégration de nouveaux environnements graphiques, de mécaniques de jeu et de fonctionnalités permettant d'enrichir l'expérience du joueur.
 
@@ -33,8 +33,8 @@ Cette version intègre également de nouvelles mécaniques liées à la progress
 
 - La gestion des questionnaires portant sur les mathématiques, la culture générale et le cours d'ACL.
 - La vérification des réponses et la gestion de la progression du joueur.
-- L'attribution des clés et la gestion des portes de sortie.
-- Les conditions d'accès aux chambres suivantes.
+- L'affichage des portes à l'arrivée sur les cases questionnaire et leur déverrouillage après une bonne réponse.
+- Les conditions de progression entre les chambres sans clé physique obligatoire.
 - L'intégration graphique de nouveaux éléments du jeu, notamment les monstres et les ressources.
 
 Ces évolutions constituent une étape supplémentaire dans le développement du jeu et préparent l'intégration des autres fonctionnalités prévues, telles que la gestion complète des missions, des combats, des vies et de l'inventaire.

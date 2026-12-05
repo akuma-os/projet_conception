@@ -14,7 +14,6 @@ public class GestionnaireProgression {
     // Etat de la progression
     private boolean missionTerminee;
     private boolean questionnaireReussi;
-    private boolean cleObtenue;
 
     // Etat de la porte et de la zone du questionnaire
     private boolean porteAccessible;
@@ -34,7 +33,6 @@ public class GestionnaireProgression {
 
         missionTerminee = false;
         questionnaireReussi = false;
-        cleObtenue = false;
 
         porteAccessible = false;
         zoneQuestionnaireAccessible = false;
@@ -107,8 +105,7 @@ public class GestionnaireProgression {
     }
 
     public void rendrePorteAccessible() {
-        if (missionTerminee
-                && (idChambreActuelle >= 2 || questionnaireReussi)) {
+        if (missionTerminee && questionnaireReussi) {
             porteAccessible = true;
         }
     }
@@ -165,22 +162,10 @@ public class GestionnaireProgression {
 
         if (correcte) {
             questionnaireReussi = true;
-            attribuerCle();
             rendrePorteAccessible();
         }
 
         return correcte;
-    }
-
-    // =====================================================
-    // 4. ATTRIBUER LA CLE
-    // =====================================================
-
-    public void attribuerCle() {
-
-        if (questionnaireReussi) {
-            cleObtenue = true;
-        }
     }
 
     // =====================================================
@@ -203,9 +188,7 @@ public class GestionnaireProgression {
             throw new IllegalArgumentException("Le héros ne peut pas être nul.");
         }
 
-        return porteAccessible
-                && cleObtenue
-                && heros.getInventaire().contient(TypeRessource.CLE);
+        return porteAccessible && questionnaireReussi;
     }
 
     public boolean passerChambreSuivante(Heros heros) {
@@ -233,7 +216,6 @@ public class GestionnaireProgression {
 
         missionTerminee = false;
         questionnaireReussi = false;
-        cleObtenue = false;
 
         porteAccessible = false;
         zoneQuestionnaireAccessible = false;
@@ -255,10 +237,6 @@ public class GestionnaireProgression {
 
     public boolean estQuestionnaireReussi() {
         return questionnaireReussi;
-    }
-
-    public boolean aCle() {
-        return cleObtenue;
     }
 
     public boolean estPorteAccessible() {

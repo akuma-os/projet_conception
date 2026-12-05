@@ -10,6 +10,9 @@ import fr.ul.acl.model.Question;
 import fr.ul.acl.model.Ressource;
 import fr.ul.acl.model.TypeRessource;
 import fr.ul.acl.model.ZoneQuestionnaire;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -45,23 +48,8 @@ public class RoomZeroQuestionnaireTest {
         int heroX = target[0] + dx;
         int heroY = target[1] + dy;
 
-        while (game.getHeros().getX() != heroX) {
-            int nextX = game.getHeros().getX()
-                    + Integer.compare(heroX, game.getHeros().getX());
-            assertTrue(labyrinthe.deplacementPossible(
-                    nextX, game.getHeros().getY()));
-            game.evolve(game.getHeros().getX() < heroX
-                    ? Cmd.RIGHT : Cmd.LEFT);
-        }
-        while (game.getHeros().getY() != heroY) {
-            int nextY = game.getHeros().getY()
-                    + Integer.compare(heroY, game.getHeros().getY());
-            assertTrue(labyrinthe.deplacementPossible(
-                    game.getHeros().getX(), nextY));
-            game.evolve(game.getHeros().getY() < heroY
-                    ? Cmd.DOWN : Cmd.UP);
-        }
-
+        game.getHeros().setPosition(heroX, heroY);
+        game.evolve(getCommand(-dx, -dy));
         game.evolve(Cmd.ATTACK);
 
         assertEquals(Chambre.CASE_LIBRE, chambre.getGrille()[target[1]][target[0]]);
@@ -75,7 +63,7 @@ public class RoomZeroQuestionnaireTest {
     }
 
     @Test
-    public void exitDoorAppearsOnlyAfterCorrectQuestionnaireAnswer() {
+    public void exitDoorAppearsOnArrivalAndUnlocksAfterCorrectAnswer() {
         LabyrintheGame game = new LabyrintheGame();
         Chambre chambre = game.getLabyrinthe().getChambreActuelle();
         ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
@@ -85,7 +73,10 @@ public class RoomZeroQuestionnaireTest {
 
         assertTrue(game.estQuestionnaireEnAttente());
         assertTrue(zone.estAccessible());
+        assertTrue(chambre.estPorteVisible());
         assertFalse(chambre.estPorteAccessible());
+        assertFalse(game.getLabyrinthe().estPorte(
+                chambre.getPorte().getX(), chambre.getPorte().getY()));
         Question question = game.getQuestionActuelle();
         assertNotNull(question);
         assertFalse(question.getEnonce().trim().isEmpty());
@@ -125,7 +116,7 @@ public class RoomZeroQuestionnaireTest {
     }
 
     @Test
-    public void crossingDoorRequiresCollectingTheMapKey() {
+    public void correctAnswerAllowsCrossingWithoutPhysicalKey() {
         LabyrintheGame game = new LabyrintheGame();
         Chambre chambre = game.getLabyrinthe().getChambreActuelle();
         ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
@@ -135,33 +126,38 @@ public class RoomZeroQuestionnaireTest {
         assertTrue(game.repondreQuestionnaire(
                 game.getQuestionActuelle().getBonneReponse()));
         assertTrue(chambre.estPorteAccessible());
+        assertFalse(game.getHeros().getInventaire()
+                .contient(TypeRessource.CLE));
 
-        int porteX = chambre.getPorte().getX();
-        int porteY = chambre.getPorte().getY();
-        game.getHeros().setPosition(porteX, porteY);
-        game.evolve(Cmd.IDLE);
-        assertEquals(0, game.getLabyrinthe().getChambreActuelle().getId());
-
-        Ressource cle = trouverCle(chambre);
-        assertNotNull(cle);
-        for (int i = 0;
-                i < game.getHeros().getInventaire().getCapacite(); i++) {
-            assertTrue(game.getHeros().getInventaire()
-                    .ajouterItem(TypeRessource.POTION));
-        }
-        game.getHeros().setPosition(cle.getX(), cle.getY());
-        game.evolve(Cmd.IDLE);
-        assertTrue(chambre.estCle(cle.getX(), cle.getY()));
-        assertFalse(game.getHeros().getInventaire().contient(TypeRessource.CLE));
-
-        game.getHeros().getInventaire().retirerIndexItem(0);
-        game.evolve(Cmd.IDLE);
-        assertFalse(chambre.estCle(cle.getX(), cle.getY()));
-        assertTrue(game.getHeros().getInventaire().contient(TypeRessource.CLE));
-
-        game.getHeros().setPosition(porteX, porteY);
+        game.getHeros().setPosition(
+                chambre.getPorte().getX(), chambre.getPorte().getY());
         game.evolve(Cmd.IDLE);
         assertEquals(1, game.getLabyrinthe().getChambreActuelle().getId());
+    }
+
+    @Test
+    public void extraObstaclesBlockTheRouteAndCanBeDestroyed() {
+        Chambre chambre = new Labyrinthe().getChambre(0);
+        ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
+        List<int[]> chemin = trouverChemin(chambre, zone);
+        int obstaclesSurChemin = 0;
+
+        for (int[] position : chemin) {
+            if (chambre.estObstacle(position[0], position[1])) {
+                obstaclesSurChemin++;
+                assertFalse(chambre.deplacementPossible(
+                        position[0], position[1]));
+                assertTrue(chambre.detruireObstacle(
+                        position[0], position[1]));
+            }
+        }
+
+        assertTrue("Des obstacles supplémentaires doivent bloquer le chemin.",
+                obstaclesSurChemin >= 3);
+        for (int[] position : chemin) {
+            assertTrue(chambre.deplacementPossible(
+                    position[0], position[1]));
+        }
     }
 
     @Test
@@ -192,6 +188,56 @@ public class RoomZeroQuestionnaireTest {
         }
 
         return null;
+    }
+
+    private List<int[]> trouverChemin(
+            Chambre chambre, ZoneQuestionnaire zone) {
+        int hauteur = chambre.getHauteur();
+        int largeur = chambre.getLargeur();
+        boolean[][] visitees = new boolean[hauteur][largeur];
+        int[][] precedentX = new int[hauteur][largeur];
+        int[][] precedentY = new int[hauteur][largeur];
+        int[][] file = new int[hauteur * largeur][2];
+        int[] dx = {0, 0, -1, 1};
+        int[] dy = {-1, 1, 0, 0};
+
+        int debut = 0;
+        int fin = 0;
+        file[fin++] = new int[] {1, 1};
+        visitees[1][1] = true;
+
+        while (debut < fin && !visitees[zone.getY()][zone.getX()]) {
+            int[] position = file[debut++];
+            for (int direction = 0; direction < dx.length; direction++) {
+                int x = position[0] + dx[direction];
+                int y = position[1] + dy[direction];
+                if (x < 0 || x >= largeur || y < 0 || y >= hauteur
+                        || visitees[y][x]
+                        || (chambre.getGrille()[y][x] != Chambre.CASE_LIBRE
+                        && chambre.getGrille()[y][x] != Chambre.OBSTACLE)) {
+                    continue;
+                }
+
+                visitees[y][x] = true;
+                precedentX[y][x] = position[0];
+                precedentY[y][x] = position[1];
+                file[fin++] = new int[] {x, y};
+            }
+        }
+
+        List<int[]> chemin = new ArrayList<>();
+        int x = zone.getX();
+        int y = zone.getY();
+        while (x != 1 || y != 1) {
+            chemin.add(new int[] {x, y});
+            int suivantX = precedentX[y][x];
+            int suivantY = precedentY[y][x];
+            x = suivantX;
+            y = suivantY;
+        }
+        chemin.add(new int[] {1, 1});
+        Collections.reverse(chemin);
+        return chemin;
     }
 
     private Cmd getCommand(int dx, int dy) {

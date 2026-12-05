@@ -6,6 +6,7 @@ public class Porte {
     private final int x;
     private final int y;
 
+    private boolean visible;
     private boolean accessible;
     private boolean ouverte;
 
@@ -20,20 +21,24 @@ public class Porte {
         this.x = x;
         this.y = y;
 
-        // Au début, la porte est cachée et fermée
+        // Au début, la porte est cachée et verrouillée.
+        this.visible = false;
         this.accessible = false;
         this.ouverte = false;
     }
 
-    // Rendre la porte accessible après la mission
+    public void rendreVisible() {
+        visible = true;
+    }
+
+    // Déverrouiller la porte après la validation du questionnaire.
     public void rendreAccessible() {
+        visible = true;
         accessible = true;
     }
 
-    // Ouvrir la porte si elle est accessible et si le héros possède la clé
-    public boolean ouvrir(boolean possedeCle) {
-
-        if (!accessible || !possedeCle) {
+    public boolean ouvrir() {
+        if (!accessible) {
             return false;
         }
 
@@ -44,6 +49,10 @@ public class Porte {
     // Vérifier si la porte est accessible
     public boolean estAccessible() {
         return accessible;
+    }
+
+    public boolean estVisible() {
+        return visible;
     }
 
     // Vérifier si la porte est ouverte

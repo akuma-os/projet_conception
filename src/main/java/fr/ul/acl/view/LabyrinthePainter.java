@@ -691,7 +691,7 @@ public class LabyrinthePainter implements GamePainter {
             for (int y = 0; y < labyrinthe.getHauteur(); y++) {
                 for (int x = 0; x < labyrinthe.getLargeur(); x++) {
 
-                    if (labyrinthe.estPorte(x, y)) {
+                    if (labyrinthe.estPorteVisible(x, y)) {
                         dessinerPorte(crayon, x, y, tailleCase);
                     }
                 }

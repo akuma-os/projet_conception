@@ -67,6 +67,12 @@ public class Labyrinthe {
     public boolean estPorte(int x, int y) {
         return chambreActuelle.estPorte(x, y);
     }
+
+    public boolean estPorteVisible(int x, int y) {
+        return chambreActuelle.estPorteVisible()
+                && chambreActuelle.getPorte().getX() == x
+                && chambreActuelle.getPorte().getY() == y;
+    }
     
  // Vérifie si une case correspond à une Ressource
     public Ressource estRessource(int x, int y) {

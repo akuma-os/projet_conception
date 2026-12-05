@@ -84,12 +84,18 @@ public class LabyrintheGame implements Game {
         boolean herosDansZone = chambreActuelle.estDansZoneQuestionnaire(
                 heros.getX(), heros.getY());
 
+        if (!gestionnaireProgression.estZoneQuestionnaireAccessible()) {
+            return;
+        }
+
         if (!herosDansZone) {
             if (!gestionnaireProgression.estQuestionnaireReussi()) {
                 questionnaireDeclenche = false;
             }
             return;
         }
+
+        chambreActuelle.rendrePorteVisible();
 
         if (!questionnaireDeclenche) {
             gestionnaireProgression.lancerQuestionnaire();
@@ -106,13 +112,11 @@ public class LabyrintheGame implements Game {
 
         Chambre chambreActuelle = labyrinthe.getChambreActuelle();
 
-        // Vérifier si le héros se trouve sur une porte // la porte existe, mais tant que le joueur ne récupère pas la clé, la porte n'est pas affiché et son interaction est impossible
+        // Une porte visible reste infranchissable tant que le questionnaire
+        // n'a pas été validé.
         if (chambreActuelle.estPorte(x, y)) {
 
-            // Le passage est autorisé uniquement si le questionnaire
-            // a été validé et que le héros possède la clé du niveau
-            if (gestionnaireProgression.estQuestionnaireReussi()
-                    && gestionnaireProgression.autoriserTransition(heros)) {
+            if (gestionnaireProgression.autoriserTransition(heros)) {
 
                 int idChambreActuelle = chambreActuelle.getId();
 

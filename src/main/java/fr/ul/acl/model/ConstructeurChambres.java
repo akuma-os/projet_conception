@@ -1,6 +1,7 @@
 package fr.ul.acl.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -192,6 +193,7 @@ private static final TypeRessource[][] CLE = {
         if (id != 3) {
             ajouterZoneCentrale(chambre, grille);
             if (id == 0) {
+                ajouterObstaclesSurCheminVersQuestionnaire(chambre);
                 ajouterObstaclesAutourQuestionnaire(chambre);
             }
         }
@@ -211,6 +213,88 @@ private static final TypeRessource[][] CLE = {
         }
 
         return chambre;
+    }
+
+    private static void ajouterObstaclesSurCheminVersQuestionnaire(
+            Chambre chambre) {
+        ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
+        List<int[]> chemin = trouverChemin(
+                chambre, 1, 1, zone.getX(), zone.getY());
+        int dernierIndexEligible = chemin.size() - 3;
+        int premierIndex = Math.min(3, dernierIndexEligible);
+        int[] indicesObstacles = premierIndex == dernierIndexEligible
+                ? new int[] {premierIndex}
+                : new int[] {premierIndex, dernierIndexEligible};
+
+        for (int index : indicesObstacles) {
+            int[] position = chemin.get(index);
+            chambre.ajouterDecor(
+                    new Decor(TypeDecor.ARBRE_VERT, position[0], position[1])
+            );
+        }
+    }
+
+    private static List<int[]> trouverChemin(
+            Chambre chambre, int departX, int departY, int arriveeX, int arriveeY) {
+        int hauteur = chambre.getHauteur();
+        int largeur = chambre.getLargeur();
+        boolean[][] visitees = new boolean[hauteur][largeur];
+        int[][] precedentX = new int[hauteur][largeur];
+        int[][] precedentY = new int[hauteur][largeur];
+        int[][] file = new int[hauteur * largeur][2];
+
+        for (int y = 0; y < hauteur; y++) {
+            for (int x = 0; x < largeur; x++) {
+                precedentX[y][x] = -1;
+                precedentY[y][x] = -1;
+            }
+        }
+
+        int[] dx = {0, 0, -1, 1};
+        int[] dy = {-1, 1, 0, 0};
+        int debut = 0;
+        int fin = 0;
+
+        file[fin++] = new int[] {departX, departY};
+        visitees[departY][departX] = true;
+
+        while (debut < fin && !visitees[arriveeY][arriveeX]) {
+            int[] position = file[debut++];
+            for (int direction = 0; direction < dx.length; direction++) {
+                int x = position[0] + dx[direction];
+                int y = position[1] + dy[direction];
+
+                if (x < 0 || x >= largeur || y < 0 || y >= hauteur
+                        || visitees[y][x]
+                        || chambre.getGrille()[y][x] != Chambre.CASE_LIBRE) {
+                    continue;
+                }
+
+                visitees[y][x] = true;
+                precedentX[y][x] = position[0];
+                precedentY[y][x] = position[1];
+                file[fin++] = new int[] {x, y};
+            }
+        }
+
+        if (!visitees[arriveeY][arriveeX]) {
+            throw new IllegalStateException(
+                    "Aucun chemin accessible vers le questionnaire."
+            );
+        }
+
+        List<int[]> chemin = new ArrayList<>();
+        int x = arriveeX;
+        int y = arriveeY;
+        while (x != departX || y != departY) {
+            chemin.add(new int[] {x, y});
+            int precedent = precedentX[y][x];
+            y = precedentY[y][x];
+            x = precedent;
+        }
+        chemin.add(new int[] {departX, departY});
+        Collections.reverse(chemin);
+        return chemin;
     }
 
     private static void ajouterObstaclesAutourQuestionnaire(Chambre chambre) {

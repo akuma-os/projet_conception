@@ -8,7 +8,6 @@ import fr.ul.acl.model.LabyrintheGame;
 import fr.ul.acl.model.MissionEliminationMonstres;
 import fr.ul.acl.model.Monstre;
 import fr.ul.acl.model.Question;
-import fr.ul.acl.model.Ressource;
 import fr.ul.acl.model.TypeRessource;
 import fr.ul.acl.model.ZoneQuestionnaire;
 import fr.ul.acl.model.Zombie;
@@ -54,14 +53,11 @@ public class RoomOneProgressionTest {
                 questionnaireZero.getX(), questionnaireZero.getY());
         game.evolve(Cmd.IDLE);
         assertTrue(game.estQuestionnaireEnAttente());
+        assertTrue(chambreZero.estPorteVisible());
         assertTrue(game.repondreQuestionnaire(
                 game.getQuestionActuelle().getBonneReponse()));
-
-        Ressource cle = trouverCle(chambreZero);
-        assertNotNull(cle);
-        game.getHeros().setPosition(cle.getX(), cle.getY());
-        game.evolve(Cmd.IDLE);
-        assertTrue(game.getHeros().getInventaire().contient(TypeRessource.CLE));
+        assertFalse(game.getHeros().getInventaire()
+                .contient(TypeRessource.CLE));
 
         game.getHeros().setPosition(
                 chambreZero.getPorte().getX(), chambreZero.getPorte().getY());
@@ -93,6 +89,7 @@ public class RoomOneProgressionTest {
         game.evolve(Cmd.IDLE);
 
         assertTrue(game.estQuestionnaireEnAttente());
+        assertTrue(chambreUn.estPorteVisible());
         assertFalse(chambreUn.estPorteAccessible());
         assertFalse(game.repondreQuestionnaire("réponse incorrecte"));
         assertFalse(chambreUn.estPorteAccessible());
@@ -101,18 +98,8 @@ public class RoomOneProgressionTest {
         assertTrue(game.repondreQuestionnaire(question.getBonneReponse()));
         assertTrue(chambreUn.estPorteAccessible());
 
-        assertTrue(game.getHeros().getInventaire().retirerItem(TypeRessource.CLE));
-        game.getHeros().setPosition(
-                chambreUn.getPorte().getX(), chambreUn.getPorte().getY());
-        game.evolve(Cmd.IDLE);
-        assertEquals(1, game.getLabyrinthe().getChambreActuelle().getId());
-
-        Ressource cleUn = trouverCle(chambreUn);
-        assertNotNull(cleUn);
-        game.getHeros().setPosition(cleUn.getX(), cleUn.getY());
-        game.evolve(Cmd.IDLE);
-        assertTrue(game.getHeros().getInventaire().contient(TypeRessource.CLE));
-
+        assertFalse(game.getHeros().getInventaire()
+                .contient(TypeRessource.CLE));
         game.getHeros().setPosition(
                 chambreUn.getPorte().getX(), chambreUn.getPorte().getY());
         game.evolve(Cmd.IDLE);
@@ -129,12 +116,4 @@ public class RoomOneProgressionTest {
         return zombies;
     }
 
-    private Ressource trouverCle(Chambre chambre) {
-        for (Ressource ressource : chambre.getRessources()) {
-            if (ressource.getType() == TypeRessource.CLE) {
-                return ressource;
-            }
-        }
-        return null;
-    }
 }

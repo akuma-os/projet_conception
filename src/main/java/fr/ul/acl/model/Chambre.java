@@ -361,20 +361,30 @@ public class Chambre {
         grille[porte.getY()][porte.getX()] = PORTE;
     }
 
-    // Ouvrir la porte après l'obtention de la clé
-    public boolean ouvrirPorte(boolean possedeCle) {
+    public void rendrePorteVisible() {
+        if (porte != null) {
+            porte.rendreVisible();
+        }
+    }
+
+    // Ouvrir la porte après la validation du questionnaire.
+    public boolean ouvrirPorte() {
 
         if (porte == null) {
             return false;
         }
 
-        return porte.ouvrir(possedeCle);
+        return porte.ouvrir();
     }
 
-    // Vérifier si la porte est accessible
+    // Vérifier si la porte est déverrouillée.
     public boolean estPorteAccessible() {
 
         return porte != null && porte.estAccessible();
+    }
+
+    public boolean estPorteVisible() {
+        return porte != null && porte.estVisible();
     }
 
     // Vérifier si la porte est ouverte
