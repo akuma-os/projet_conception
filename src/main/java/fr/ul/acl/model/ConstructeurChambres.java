@@ -190,17 +190,21 @@ public class ConstructeurChambres {
     private static Chambre creerChambre(int id, int[][] grille) {
 
         Chambre chambre = new Chambre(id, "Chambre " + id, grille);
-        
-        
+        // Dernière chambre : la princesse occupe une case fixe en bas à droite,
+        // à l'opposé du héros (loin de l'inventaire affiché à droite).
+        // Les cases voisines sont libérées pour qu'elle reste accessible.
+        if (id == 3) {
+            int px = grille[0].length - 2;
+            int py = grille.length - 2;
+            grille[py][px] = Chambre.CASE_LIBRE;
+            grille[py][px - 1] = Chambre.CASE_LIBRE;
+            grille[py - 1][px] = Chambre.CASE_LIBRE;
+            chambre.placerPrincesse(px, py);
+        } 
         
         TypeDecor[] themes = THEMES[id];
-        	TypeRessource[] ressource = RESSOURCE[id];
-        	TypeRessource[] cle = CLE[0];
-        	
-        	    		
-        	    		
-        	    
-
+        TypeRessource[] ressource = RESSOURCE[id];
+        TypeRessource[] cle = CLE[0];        	        	    		        	    		        	    
         for (int y = 0; y < grille.length; y++) {
             for (int x = 0; x < grille[y].length; x++) {
 
@@ -354,26 +358,11 @@ public class ConstructeurChambres {
                         && (x * 3 + y * 5 + variante) % 17 == 0){
                         grille[y][x] = 4;
                     }
-        }
-        
-    
-        
-      //chambre 2 : zombie
-        //chambre 4 : différent monstre
-       //chambre 1 détrurie arbre dans forêt et se frayer un chemin a la porte
-        //Chambre 2 tuer 10 monstre
-        //Chambre 3 : salle remplis de piège
-        //Chambre 4 : salle monstre + boss
-        
-        
+        }                                     
     }
         return grille;
 }
-    
-    
-    
-
-
+        
     private static void ajouterMonstres(Chambre chambre) {
 
         if (chambre.getId() == 1) {
@@ -399,6 +388,17 @@ public class ConstructeurChambres {
         }
     }
 
+
+    // Le chevalier se tient juste à gauche de la princesse et reste près d'elle
+    private static void placerChevalierGardien(Chambre chambre) {
+        int px = chambre.getPrincesseX();
+        int py = chambre.getPrincesseY();
+
+        // Zone de déplacement : à gauche et au-dessus de la princesse (jamais sur sa case)
+        Zone zone = new Zone(px - 4, py - 4, 4, 5);
+
+        chambre.ajouterMonstre(new Chevalier(px - 1, py, zone));
+    }
     private static void placerMonstre(Chambre chambre, String type) {
 
         Random random = new Random();

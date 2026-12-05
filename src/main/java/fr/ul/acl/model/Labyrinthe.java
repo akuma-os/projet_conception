@@ -1,6 +1,4 @@
-
 package fr.ul.acl.model;
-
 import java.util.List;
 
 public class Labyrinthe {
@@ -9,7 +7,7 @@ public class Labyrinthe {
     private Chambre chambreActuelle;
 
     public Labyrinthe() {
-        this(2);
+        this(1);
     }
 
     public Labyrinthe(int idChambreInitiale) {

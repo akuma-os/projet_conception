@@ -45,11 +45,15 @@ public class LabyrinthePainter implements GamePainter {
 
     private final int TAILLE_HEROS = TAILLE_CASE * 3;
 
-    // Couleurs de secours si une texture est introuvable
-    private static final Color COULEUR_FOND = new Color(121, 168, 75);
+
+    // Couleur de fond de chaque chambre (visible autour du labyrinthe
+    // et sous les cases sans texture). 
+    private static final Color FOND_FORET = new Color(121, 168, 75);
+    private static final Color FOND_ZOMBIES = new Color(90, 75, 70);
+    private static final Color FOND_VOLCAN = new Color(40, 25, 20);
+    private static final Color FOND_GLACE = new Color(200, 225, 240);
     private static final Color COULEUR_MUR = new Color(121, 83, 51);
     private static final Color COULEUR_MUR_NEIGE = new Color(190, 200, 210);
-
     // Couleurs de la porte
     private static final Color COULEUR_CONTOUR_PORTE = new Color(65, 35, 20);
     private static final Color COULEUR_PORTE = new Color(139, 69, 19);
@@ -57,12 +61,11 @@ public class LabyrinthePainter implements GamePainter {
     private static final Color COULEUR_POIGNEE = new Color(255, 215, 0);
 
     private final LabyrintheGame game;
-
+    private final MonstrePainter monstrePainter = new MonstrePainter();
     // =====================================================
     // 2. TEXTURES DES CHAMBRES
     // =====================================================
-    // Les noms doivent correspondre exactement aux fichiers
-    // présents dans src/main/resources.
+    
 
     private static final String SOL_FORET = "sol_foret.png";
     private static final String MUR_FORET = "mur_foret.png";
@@ -72,6 +75,9 @@ public class LabyrinthePainter implements GamePainter {
 
     private static final String SOL_VOLCAN = "sol_volcan.png";
     private static final String MUR_VOLCAN = "mur_volcan.png";
+
+    private static final String SOL_GLACE = "sol_ice.png";
+    private static final String MUR_GLACE = "mur_ice.png";
 
     private static final String FOND_MONTAGNE = "mountain_background.jpg";
 
@@ -403,9 +409,8 @@ public class LabyrinthePainter implements GamePainter {
                 return SpriteLoader.get(SOL_VOLCAN);
 
             case 3:
-                // La chambre montagne utilise son arrière-plan.
-                // On ne dessine donc pas de texture de sol opaque.
-                return null;
+                return SpriteLoader.get(SOL_GLACE);
+                
 
             default:
                 return null;
@@ -425,10 +430,7 @@ public class LabyrinthePainter implements GamePainter {
                 return SpriteLoader.get(MUR_VOLCAN);
 
             case 3:
-                // Si tu ajoutes une texture de mur de neige,
-                // remplace null par SpriteLoader.get("nom_du_mur.png").
-                return null;
-
+                return SpriteLoader.get(MUR_GLACE);
             default:
                 return null;
         }
@@ -437,14 +439,26 @@ public class LabyrinthePainter implements GamePainter {
     // =====================================================
     // 12. DESSIN DU FOND SELON LA CHAMBRE
     // =====================================================
+     private Color getCouleurFond(int idChambre) {
 
+        switch (idChambre) {
+            case 1:
+                return FOND_ZOMBIES;
+            case 2:
+                return FOND_VOLCAN;
+            case 3:
+                return FOND_GLACE;
+            default:
+                return FOND_FORET;
+        }
+    }
     private void dessinerFond(
             Graphics2D crayon,
             int idChambre,
             int largeur,
             int hauteur) {
 
-        if (idChambre == 3) {
+        if (idChambre == 3  && getTextureSol(idChambre) == null) {
 
             BufferedImage fond = SpriteLoader.get(FOND_MONTAGNE);
 
@@ -457,7 +471,7 @@ public class LabyrinthePainter implements GamePainter {
 
         } else {
 
-            crayon.setColor(COULEUR_FOND);
+            crayon.setColor(getCouleurFond(idChambre));
             crayon.fillRect(0, 0, largeur, hauteur);
         }
     }
@@ -512,7 +526,7 @@ public class LabyrinthePainter implements GamePainter {
 
                     // Dans la chambre 3, on laisse visible
                     // l'arrière-plan montagne sous les cases libres.
-                    if (idChambre == 3) {
+                    if (idChambre == 3  && textureSol== null) {
                         continue;
                     }
 
@@ -528,7 +542,7 @@ public class LabyrinthePainter implements GamePainter {
 
                     } else {
 
-                        crayon.setColor(COULEUR_FOND);
+                        crayon.setColor(getCouleurFond(idChambre));
                         crayon.fillRect(
                                 px, py,
                                 tailleCase, tailleCase
@@ -656,11 +670,7 @@ public class LabyrinthePainter implements GamePainter {
 
     // =====================================================
     // 15. DESSIN DU LABYRINTHE
-    // =====================================================
-
-   
-    
-   
+    // =====================================================       
     @Override
     public void draw(BufferedImage im) {
     	
@@ -767,8 +777,8 @@ public class LabyrinthePainter implements GamePainter {
                     tailleCase
             );
 
-            // 8. Dessiner les monstres
-            dessinerMonstres(
+            // 9. Dessiner les monstres (sprites animés)
+            monstrePainter.dessiner(
                     crayon,
                     labyrinthe,
                     tailleCase
@@ -781,6 +791,15 @@ public class LabyrinthePainter implements GamePainter {
             AfficherQuantiteCristal(crayon,heros,tailleCase);
             afficherInventaire(crayon, heros);
             
+            // 10. Dessiner la princesse (dernière chambre)
+            if (chambreActuelle.aPrincesse()) {
+                PrincessePainter.dessiner(
+                        crayon,
+                        chambreActuelle.getPrincesseX(),
+                        chambreActuelle.getPrincesseY(),
+                        tailleCase
+                );
+            }
 
         } finally {
             
@@ -953,7 +972,7 @@ public static Rectangle getSlotRect(int i) {
 
 	        TypeRessource type = inv.getRessource(i);
 	        if (type != null) {
-	            // Provisoire : un carré de couleur, à remplacer par un sprite
+
 	            crayon.setColor(couleurPour(type));
 	            crayon.fillRect(r.x + 6, r.y + 6, r.width - 12, r.height - 12);
 	        }
@@ -968,13 +987,9 @@ public static Rectangle getSlotRect(int i) {
 	}
 
 	
-	//16 Interaction de la souris //
-
-
-
-    
-
-    private void dessinerMonstres(Graphics2D crayon,
+	//16 Interaction de la souris //    
+ 
+    /*private void dessinerMonstres(Graphics2D crayon,
                                       Labyrinthe labyrinthe,
                                       int tailleCase) {
 
@@ -1004,7 +1019,7 @@ public static Rectangle getSlotRect(int i) {
             }
         }
     }
-
+*/
 
 
 }

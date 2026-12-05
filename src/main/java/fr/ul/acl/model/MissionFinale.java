@@ -116,6 +116,10 @@ public class MissionFinale extends Mission {
         return princesseLiberee;
     }
     public String getMessageVictoire() {
+        if (!estTerminee()) {
+            return null;
+        }
+
         return "Félicitations ! Vous avez vaincu le chevalier "
                 + "et libéré la princesse. Vous avez gagné !";
     }
