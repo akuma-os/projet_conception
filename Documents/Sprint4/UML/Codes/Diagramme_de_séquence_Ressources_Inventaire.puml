@@ -1,0 +1,97 @@
+@startuml
+title Sprint 4 - Collecte des ressources, pièges et gestion des vies
+
+actor Joueur
+participant LabyrintheGame
+participant Heros
+participant Chambre
+participant Ressource
+participant Inventaire
+participant Potion
+participant Piege
+participant Labyrinthe
+participant LabyrinthePainter
+
+== Collecte d'une ressource ==
+
+Joueur -> LabyrintheGame : seDeplacer()
+LabyrintheGame -> Chambre : verifierRessource(positionHeros)
+Chambre --> LabyrintheGame : ressource détectée
+
+LabyrintheGame -> Heros : collecter(ressource)
+Heros -> Ressource : appliquerEffet(heros)
+
+alt Ressource = Cristal
+    Ressource -> Inventaire : ajouterCristal()
+    Inventaire --> Heros : cristal ajouté
+
+else Ressource = Arme
+    Ressource -> Inventaire : ajouterArme()
+    Inventaire --> Heros : arme ajoutée
+
+else Ressource = Potion
+    Ressource -> Inventaire : ajouterPotion()
+    Inventaire --> Heros : potion ajoutée
+
+else Ressource dangereuse
+    Ressource -> Heros : recevoirDegats(degats)
+    Heros -> Heros : perdreCoeur()
+end
+
+LabyrintheGame -> LabyrinthePainter : actualiserAffichage()
+
+== Utilisation d'une potion ==
+
+opt Le joueur utilise une potion
+    Joueur -> LabyrintheGame : utiliserPotion()
+    LabyrintheGame -> Heros : soigner()
+    Heros -> Inventaire : retirerPotion()
+
+    alt Potion disponible
+        Inventaire --> Heros : potion disponible
+        Heros -> Heros : restaurerPointsDeVie()
+        Heros --> LabyrintheGame : points de vie actualisés
+    else Aucune potion disponible
+        Inventaire --> Heros : aucune potion
+        Heros --> LabyrintheGame : soin impossible
+    end
+end
+
+== Déclenchement d'un piège ==
+
+opt Le héros entre sur une case piège
+    Joueur -> LabyrintheGame : seDeplacer()
+    LabyrintheGame -> Chambre : verifierPiege(positionHeros)
+    Chambre --> LabyrintheGame : piège détecté
+
+    LabyrintheGame -> Piege : declencher(heros, chambre)
+    Piege -> Heros : recevoirDegats(degats)
+    Heros -> Heros : perdreCoeur()
+end
+
+== Vérification des points de vie ==
+
+LabyrintheGame -> Heros : estVivant()
+Heros --> LabyrintheGame : état du héros
+
+alt Le héros possède encore des points de vie
+    LabyrintheGame -> LabyrinthePainter : actualiserCoeurs()
+    LabyrinthePainter --> LabyrintheGame : affichage actualisé
+    LabyrintheGame --> Joueur : continuer la partie
+
+else Tous les points de vie sont perdus
+    LabyrintheGame -> LabyrinthePainter : actualiserCoeurs()
+    LabyrinthePainter --> LabyrintheGame : aucun cœur restant
+
+    alt Chambre actuelle différente de la première
+        LabyrintheGame -> Labyrinthe : retournerChambrePrecedente()
+        Labyrinthe --> LabyrintheGame : chambre précédente
+        LabyrintheGame -> Heros : replacerPositionInitiale()
+        LabyrintheGame --> Joueur : retour à la chambre précédente
+
+    else Le héros est dans la première chambre
+        LabyrintheGame -> LabyrintheGame : terminerPartie()
+        LabyrintheGame --> Joueur : afficher écran de défaite
+    end
+end
+@enduml

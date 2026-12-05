@@ -1,0 +1,65 @@
+@startuml
+title Sprint 4 - Combat et gestion des dégâts
+
+actor Joueur
+participant LabyrintheGame
+participant Heros
+participant GestionnaireCombat
+participant Monstre
+participant Inventaire
+participant Chambre
+participant Mission
+
+== Attaque du héros ==
+
+Joueur -> LabyrintheGame : demanderAttaque(monstre)
+LabyrintheGame -> Heros : attaquer(monstre)
+Heros -> GestionnaireCombat : attaquer(heros, monstre)
+
+GestionnaireCombat -> Inventaire : verifierArme()
+
+alt Le héros possède une arme
+    Inventaire --> GestionnaireCombat : arme disponible
+    GestionnaireCombat -> GestionnaireCombat : calculerDegatsAvecArme()
+else Le héros ne possède pas d'arme
+    Inventaire --> GestionnaireCombat : aucune arme
+    GestionnaireCombat -> GestionnaireCombat : calculerDegatsNormaux()
+end
+
+GestionnaireCombat -> Monstre : recevoirDegats(degats)
+Monstre -> Monstre : diminuerPointsDeVie(degats)
+Monstre --> GestionnaireCombat : estElimine()
+
+alt Monstre éliminé
+    GestionnaireCombat -> Chambre : retirerMonstre(monstre)
+    Chambre --> GestionnaireCombat : monstre retiré
+
+    GestionnaireCombat -> Mission : mettreAJourObjectif(monstre)
+    Mission -> Mission : verifierObjectif()
+
+    alt Objectif de mission atteint
+        Mission --> GestionnaireCombat : mission réussie
+        GestionnaireCombat --> LabyrintheGame : notifierMissionTerminee()
+    else Objectif non atteint
+        Mission --> GestionnaireCombat : mission en cours
+    end
+
+else Monstre encore vivant
+    Monstre --> GestionnaireCombat : points de vie restants
+    GestionnaireCombat --> LabyrintheGame : continuerCombat()
+end
+
+== Attaque du monstre ==
+
+opt Le monstre attaque le héros
+    Monstre -> GestionnaireCombat : attaquer(heros)
+    GestionnaireCombat -> GestionnaireCombat : calculerDegatsMonstre()
+    GestionnaireCombat -> Heros : recevoirDegats(degats)
+    Heros -> Heros : perdreCoeur()
+
+    Heros -> Heros : estVivant()
+    Heros --> GestionnaireCombat : état du héros
+
+    GestionnaireCombat --> LabyrintheGame : actualiserEtatCombat()
+end
+@enduml
