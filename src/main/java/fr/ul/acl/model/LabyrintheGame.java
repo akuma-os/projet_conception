@@ -102,7 +102,9 @@ public class LabyrintheGame implements Game {
         int y = heros.getY();
 
         Chambre chambreActuelle = labyrinthe.getChambreActuelle();
-
+        
+        
+        
         // Vérifier si le héros se trouve sur une porte // la porte existe, mais tant que le joueur ne récupère pas la clé, la porte n'est pas affiché et son interaction est impossible
         if (chambreActuelle.estPorte(x, y)) {
 
@@ -125,24 +127,55 @@ public class LabyrintheGame implements Game {
                         labyrinthe.changerChambre(nouvelId);
 
                         heros.setPosition(1, 1);
-
+                        
+                        if (nouvelId == 3) {
+                            resetInventaire();       
+                        }
+                        
                         questionnaireDeclenche = false;
                         questionnaireEnAttente = false;
 
                         //simulerMissionTerminee();
                     }
-                    if(VieHeros ==0) {
+                   
                     
-                    System.out.println("Vous n'avez pus de vie ! vous retourner a la chambre : "+ idChambreActuelle);
-                    }
-                    if(VieHeros ==0) {
-                    
-                    System.out.println("Vous n'avez pus de vie ! vous retourner a la chambre : "+ idChambreActuelle);
-                    }
                 }
             }
         }
     }
+    
+    //on reset l'inventaire pour retirer les cristaux de l'inventaire
+    private void resetInventaire () {
+	    int quantiteCristaux = heros.getMineralsQuantity();
+	  
+    	heros.getInventaire().retirerCristauxInventaire();
+    	heros.retirerCristal(quantiteCristaux);
+
+    }
+    
+    
+    
+    private void verifierHeroMort() {
+    	 if(heros.getHealth() > 0) {
+             return;
+    	 }
+    	 
+    	 Chambre chambreActuelle = labyrinthe.getChambreActuelle();
+    	    int idChambreActuelle = chambreActuelle.getId();
+
+    	    // Chambre précédente, ou la même si on est dans la première
+    	    int nouvelId = Math.max(0, idChambreActuelle - 1);
+
+    	    System.out.println("Le heros n'as plus de vie ! nouvelle chambre actuelle  : " + nouvelId);
+
+    	    labyrinthe.changerChambre(nouvelId);
+    	    heros.setPosition(1, 1);
+    	    heros.soigner(4);                      
+
+    	    questionnaireDeclenche = false;
+    	    questionnaireEnAttente = false;
+    	}
+           
     protected boolean InteractionRessource () {
             
         int x = heros.getX();
@@ -212,7 +245,22 @@ public class LabyrintheGame implements Game {
     		if(potionEmpoisonneeObtenus) {
     			System.out.println("Heros a toucher une potion de poison !");
     			heros.recevoirDegats(1);
+    			
+    			if (heros.getMineralsQuantity() > 0) {
     			heros.retirerCristal(1);
+    			}
+    			
+    			//Si dans chambre 2
+    			if (chambreActuelle.getId() == 2) {
+    				heros.getInventaire().retirerCristal();
+    				
+                    Mission mission = chambreActuelle.getMission();                    
+                    if (mission instanceof MissionVolcan) {
+                        ((MissionVolcan) mission).enregistrerCristalCollecte();
+                    }
+                }
+    			
+    			
     			System.out.println(heros.getHealth());
     		}
     		
@@ -244,21 +292,18 @@ public class LabyrintheGame implements Game {
                     heros.soigner(1);
                     heros.getInventaire().retirerIndexItem(index);
                 }
+                break;
+                
             case ARME :
                 heros.getInventaire().retirerIndexItem(index);
                 break;
+                
             case POTION_EMPOISONNEE:
             	heros.getInventaire().retirerIndexItem(index);
             	
             	heros.getMineralsQuantity();
             	
-            	 if (chambreActuelle.getId() == 2) {
-                     Mission mission = chambreActuelle.getMission();
-
-                     if (mission instanceof MissionVolcan) {
-                         ((MissionVolcan) mission).enregistrerCristalCollecte();
-                     }
-                 }
+            	 
             	// Retirer les cristaux de l'inventaire du héros
                 // et récupérer la quantité réellement perdue.
 
@@ -268,6 +313,7 @@ public class LabyrintheGame implements Game {
                 break;
         }
     }
+    
     private boolean verifierChuteDansTrou() {
         Chambre chambre = labyrinthe.getChambreActuelle();
         int health = heros.getHealth();
@@ -287,31 +333,6 @@ public class LabyrintheGame implements Game {
         return false;
     }
     
-<<<<<<< HEAD
-    
-=======
-public void utiliserItem(int index) {
-    TypeRessource type = heros.getInventaire().getRessource(index);
-    System.out.println("3. utiliserItem index=" + index
-            + " type=" + heros.getInventaire().getRessource(index));
-    if (type == null) return;
-
-    switch (type) {
-        case POTION:
-            if (heros.getHealth() < 4) {
-                heros.soigner(1);
-                heros.getInventaire().retirerIndexItem(index);
-            }
-            break;  
-        case ARME :
-        	heros.getInventaire().retirerIndexItem(index);
-            break;
-        default:
-            break;
-    }
-}
-
->>>>>>> 09908e624cd43d7247ec8a7262b8d75a94aa52cf
     @Override
     public void evolve(Cmd userCmd) {
 
@@ -353,6 +374,9 @@ public void utiliserItem(int index) {
 
         // Vérifier si la mission de la chambre est terminée
         verifierMissionActuelle();
+        
+        //verifier si le héros n'as plus de vie
+        verifierHeroMort();
 
         deplacerMonstres();
     }
@@ -445,7 +469,7 @@ public void utiliserItem(int index) {
         questionnaireEnAttente = false;
     }
     
-<<<<<<< HEAD
+
     private void verifierMissionActuelle() {
 
         Chambre chambre = labyrinthe.getChambreActuelle();
@@ -505,7 +529,7 @@ public void utiliserItem(int index) {
         return mission.getMessageVictoire();
     }
 }
-=======
+
   
-}
->>>>>>> 09908e624cd43d7247ec8a7262b8d75a94aa52cf
+
+

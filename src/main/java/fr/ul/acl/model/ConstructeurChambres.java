@@ -339,21 +339,15 @@ public class ConstructeurChambres {
         for (int y = 2; y < taille - 2; y++) {
             for (int x = 2; x < taille - 2; x++) {
                 if (grille[y][x] == 0
-                    && grille[y - 1][x] == 0
-                    && grille[y + 1][x] == 0
-                    && grille[y][x - 1] == 0
-                    && grille[y][x + 1] == 1
-                    && (x * 3 + y * 5 + variante) % 17 == 0){
+                    && grille[y - 1][x] != 4
+                    && grille[y + 1][x] != 4
+                    && grille[y][x - 1] != 4
+                    && grille[y][x + 1] != 4
+                    && (x * 3 + y * 5 + variante) % 17 == 0)
+                
+                {
                     grille[y][x] = 4;
                 }
-                if (grille[y][x] == 0
-                        && grille[y - 1][x] == 0
-                        && grille[y + 1][x] == 1
-                        && grille[y][x - 1] == 0
-                        && grille[y][x + 1] == 0
-                        && (x * 3 + y * 5 + variante) % 17 == 0){
-                        grille[y][x] = 4;
-                    }
         }
         
     
