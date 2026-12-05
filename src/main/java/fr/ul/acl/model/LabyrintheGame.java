@@ -221,7 +221,21 @@ public class LabyrintheGame implements Game {
                 break;
         }
     }
+    private boolean verifierChuteDansTrou() {
+        Chambre chambre = labyrinthe.getChambreActuelle();
 
+        if (chambre.getId() != 2) {
+            return false;
+        }
+
+        if (chambre.estTrou(heros.getX(), heros.getY())) {
+            heros.setPosition(1, 1);
+            System.out.println("Le héros est tombé dans un trou !");
+            return true;
+        }
+
+        return false;
+    }
     @Override
     public void evolve(Cmd userCmd) {
 
@@ -251,6 +265,7 @@ public class LabyrintheGame implements Game {
             default:
                 break;
         }
+        verifierChuteDansTrou();
         // Vérifier si le héros est entré dans la zone de questionnaire
         verifierZoneQuestionnaire();
 

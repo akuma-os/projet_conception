@@ -4,38 +4,38 @@ public class MissionVolcan extends Mission {
 
     private boolean parcoursTermine;
     private int nombrePiegesDeclenches;
+    private static final int OBJECTIF_CRISTAUX = 5;
+    private int cristauxCollectes = 0;
 
     public MissionVolcan() {
         reinitialiser();
     }
-
-    // Appelée lorsque le héros atteint la sortie de la zone volcanique.
-    public void validerParcours() {
-        parcoursTermine = true;
+    public void enregistrerCristalCollecte() {
+        if (cristauxCollectes < OBJECTIF_CRISTAUX) {
+            cristauxCollectes++;
+        }
     }
 
-    // Appelée par le système de pièges de Jules.
-    public void enregistrerPiegeDeclenche() {
-        nombrePiegesDeclenches++;
+    public void retirerCristaux(int quantite) {
+        cristauxCollectes = Math.max(0, cristauxCollectes - quantite);
+    }
+
+    public int getCristauxCollectes() {
+        return cristauxCollectes;
     }
 
     @Override
     public boolean estTerminee() {
-        return parcoursTermine;
+        return cristauxCollectes >= OBJECTIF_CRISTAUX;
     }
 
     @Override
     public String getDescription() {
-        return "Traverser la zone volcanique et atteindre la sortie.";
+        return "Collecter 5 cristaux dans la zone volcanique.";
     }
 
     @Override
     public void reinitialiser() {
-        parcoursTermine = false;
-        nombrePiegesDeclenches = 0;
-    }
-
-    public int getNombrePiegesDeclenches() {
-        return nombrePiegesDeclenches;
+        cristauxCollectes = 0;
     }
 }

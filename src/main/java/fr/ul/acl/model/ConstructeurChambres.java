@@ -60,8 +60,48 @@ public class ConstructeurChambres {
         chambres.get(3).setMission(new MissionFinale());
         return chambres;
     }
+    //Ajouter des trous dans la chambre volcanique (id = 2)
+    private static void ajouterTrousVolcan(Chambre chambre) {
 
-    
+        Random random = new Random();
+        int nombreTrous = 12;
+        int trousAjoutes = 0;
+
+        while (trousAjoutes < nombreTrous) {
+
+            int x = 1 + random.nextInt(chambre.getLargeur() - 2);
+            int y = 1 + random.nextInt(chambre.getHauteur() - 2);
+
+            // Ne pas placer de trou sur le départ
+            if (x == 1 && y == 1) {
+                continue;
+            }
+
+            // Ne pas placer de trou sur la zone questionnaire
+            ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
+
+            if (zone != null && zone.contientHeros(x, y)) {
+                continue;
+            }
+
+            // Ne pas placer de trou sur la porte
+            Porte porte = chambre.getPorte();
+
+            if (porte != null && porte.getX() == x && porte.getY() == y) {
+                continue;
+            }
+
+            // ajouterTrou vérifie que la case est libre
+            if (chambre.getGrille()[y][x] == Chambre.CASE_LIBRE) {
+                chambre.ajouterTrou(x, y);
+                trousAjoutes++;
+            }
+        }
+
+        System.out.println("Nombre de trous dans la chambre volcanique : "
+                + trousAjoutes);
+    }
+        
     private static void ajouterZoneCentrale(Chambre chambre, int[][] grille) {
 
         int hauteur = grille.length;
@@ -194,7 +234,10 @@ public class ConstructeurChambres {
         if (id < 3) {
             chambre.ajouterPorte(grille[0].length - 2, 1);
         }
-        
+        // Ajouter les trous uniquement dans la chambre volcanique
+        if (id == 2) {
+            ajouterTrousVolcan(chambre);
+        }
 
         ajouterMonstres(chambre);
 
