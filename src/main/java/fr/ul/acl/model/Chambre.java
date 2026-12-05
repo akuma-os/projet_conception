@@ -405,6 +405,28 @@ public class Chambre {
 
         return grille[y][x] == TROU;
     }
+    public int getNombreObstacles() {
+        int nombre = 0;
+        for (int[] ligne : grille) {
+            for (int cellule : ligne) {
+                if (cellule == OBSTACLE) {
+                    nombre++;
+                }
+            }
+        }
+        return nombre;
+    }
 
+    public boolean detruireObstacle(int x, int y) {
+        if (x < 0 || x >= largeur || y < 0 || y >= hauteur
+                || grille[y][x] != OBSTACLE) {
+            return false;
+        }
+
+        grille[y][x] = CASE_LIBRE;
+        decors.removeIf(decor -> decor.getX() == x && decor.getY() == y);
+        return true;
+    }
+    
 }
 

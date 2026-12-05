@@ -211,6 +211,17 @@ public class GestionnaireProgression {
         questionnaireActuel = null;
     }
 
+    public void revenirApresMort(int nouvelIdChambre) {
+
+        if (nouvelIdChambre < 0 || nouvelIdChambre > 3) {
+            throw new IllegalArgumentException("ID de chambre invalide.");
+        }
+
+        idChambreActuelle = nouvelIdChambre;
+
+        // Tout recommencer dans cette chambre
+        reinitialiserProgressionChambre();
+    }
     // =====================================================
     // GETTERS
     // =====================================================
