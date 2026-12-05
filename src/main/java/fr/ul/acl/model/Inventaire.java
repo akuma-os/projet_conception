@@ -30,6 +30,13 @@ public class Inventaire {
 	public boolean retirerItem(TypeRessource ressource) {
 		return objets.remove(ressource);
 	}
+	public void retirerCristauxInventaire() {
+		objets.removeIf(ressource ->
+		 ressource == TypeRessource.CRISTAL_BLEU
+         || ressource == TypeRessource.CRISTAL_ROUGE
+         || ressource == TypeRessource.CRISTAL_JAUNE
+         || ressource == TypeRessource.CRISTAL_VIOLET);
+		}
 	public TypeRessource getRessource(int i) {
 		if( i <0 || i >= objets.size()) {
 			return null;
@@ -40,7 +47,21 @@ public class Inventaire {
 	    if (index >= 0 && index < objets.size()) {
 	        objets.remove(index);   
 	    }
-	}		
+	}	
+	public boolean retirerCristal () {
+		for (int i = 0; i < objets.size(); i++) {
+	        TypeRessource c = objets.get(i);
+	        if (c == TypeRessource.CRISTAL_BLEU
+	         || c == TypeRessource.CRISTAL_ROUGE
+	         || c == TypeRessource.CRISTAL_JAUNE
+	         || c == TypeRessource.CRISTAL_VIOLET) {
+	            objets.remove(i);
+	            return true;
+	        }
+	        
+	    }
+	    return false;
+	}	
 	public int getCapacite() {
 		return capacite;
 	}	

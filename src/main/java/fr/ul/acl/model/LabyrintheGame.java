@@ -123,7 +123,10 @@ public class LabyrintheGame implements Game {
 
                         labyrinthe.changerChambre(nouvelId);
 
-                        heros.setPosition(1, 1);
+                        heros.setPosition(1, 1);    
+                        if (idChambreActuelle == 2) {
+                            resetInventaire();
+                        }    
 
                         questionnaireDeclenche = false;
                         questionnaireEnAttente = false;
@@ -134,6 +137,34 @@ public class LabyrintheGame implements Game {
             }
         }
     }
+    //on reset l'inventaire pour retirer les cristaux de l'inventaire
+    private void resetInventaire () {
+	    int quantiteCristaux = heros.getMineralsQuantity();
+	  
+    	heros.getInventaire().retirerCristauxInventaire();
+    	heros.retirerCristal(quantiteCristaux);
+
+    }
+    private void verifierHeroMort() {
+    	 if(heros.getHealth() > 0) {
+             return;
+    	 }
+    	 
+    	 Chambre chambreActuelle = labyrinthe.getChambreActuelle();
+    	    int idChambreActuelle = chambreActuelle.getId();
+
+    	    // Chambre précédente, ou la même si on est dans la première
+    	    int nouvelId = Math.max(0, idChambreActuelle - 1);
+
+    	    System.out.println("Le heros n'as plus de vie ! nouvelle chambre actuelle  : " + nouvelId);
+
+    	    labyrinthe.changerChambre(nouvelId);
+    	    heros.setPosition(1, 1);
+    	    heros.soigner(4);                      
+
+    	    questionnaireDeclenche = false;
+    	    questionnaireEnAttente = false;
+    }
     protected boolean InteractionRessource () {
             
         int x = heros.getX();
@@ -143,13 +174,15 @@ public class LabyrintheGame implements Game {
     
         
         Chambre chambreActuelle = labyrinthe.getChambreActuelle();
-            boolean cleObtenus = chambreActuelle.estCle(x,y);
-            Ressource ressourceObtenus = chambreActuelle.estRessource(x,y);
-            TypeRessource type = (ressourceObtenus != null) ? ressourceObtenus.getType() : null;
-            boolean potionObtenus = chambreActuelle.estPotionVie(x, y); 
-            boolean cristalObtenus = chambreActuelle.estCristal(x, y); 
-            boolean armeObtenus = chambreActuelle.estArme(x, y); 
-            
+        boolean cleObtenus = chambreActuelle.estCle(x,y);
+        Ressource ressourceObtenus = chambreActuelle.estRessource(x,y);
+        TypeRessource type = (ressourceObtenus != null) ? ressourceObtenus.getType() : null;
+        
+        boolean potionObtenus = chambreActuelle.estPotionVie(x, y); 
+        boolean potionEmpoisonneeObtenus = chambreActuelle.estPotionEmpoisonnee(x, y); 
+        boolean cristalObtenus = chambreActuelle.estCristal(x, y); 
+        boolean armeObtenus = chambreActuelle.estArme(x, y); 
+          
             
             
             if(potionObtenus || armeObtenus) {
@@ -172,25 +205,26 @@ public class LabyrintheGame implements Game {
                 
                 //interaction cristaux
                                 
-                if (cristalObtenus) {
-                    System.out.println("Heros a toucher cristal !");
+            if (cristalObtenus) {
+                System.out.println("Heros a toucher cristal !");
 
-                    // Ajouter le cristal à l'inventaire du héros
-                    heros.getInventaire().ajouterItem(type);
-                    heros.ajouterCristal(1);
+                // Ajouter le cristal à l'inventaire du héros
+                //heros.getInventaire().ajouterItem(type);
+                heros.ajouterCristal(1);
 
-                    // Mettre à jour la progression de MissionVolcan
-                    if (chambreActuelle.getId() == 2) {
-                        Mission mission = chambreActuelle.getMission();
+                // Mettre à jour la progression de MissionVolcan
+                if (chambreActuelle.getId() == 2) {
+                    Mission mission = chambreActuelle.getMission();
 
-                        if (mission instanceof MissionVolcan) {
-                            ((MissionVolcan) mission).enregistrerCristalCollecte();
-                        }
+                    if (mission instanceof MissionVolcan) {
+                        ((MissionVolcan) mission).enregistrerCristalCollecte();
+                        heros.getInventaire().ajouterItem(type);
                     }
-
-                    System.out.println(heros.getMineralsQuantity());
-                    return true;
                 }
+
+                System.out.println(heros.getMineralsQuantity());
+                return true;
+            }
                 
             
                 
@@ -203,6 +237,36 @@ public class LabyrintheGame implements Game {
                 }
                 
                 
+                if (potionEmpoisonneeObtenus) {
+                    System.out.println("Héros a touché une potion empoisonnée !");
+
+                    // La potion ne retire pas de vie.
+                    // Elle fait perdre un cristal si le héros en possède un.
+                    boolean cristalRetire = heros.getInventaire().retirerCristal();
+
+                    if (cristalRetire) {
+                        heros.retirerCristal(1);
+
+                        // Mettre à jour la mission uniquement dans la chambre volcanique.
+                        if (chambreActuelle.getId() == 2) {
+                            Mission mission = chambreActuelle.getMission();
+
+                            if (mission instanceof MissionVolcan) {
+                                ((MissionVolcan) mission).retirerCristaux(1);
+                            }
+                        }
+                        
+
+                        System.out.println("Un cristal a été perdu !");
+                    } else {
+                        System.out.println("Aucun cristal à retirer.");
+                        heros.recevoirDegats(1);
+                    }
+
+                    System.out.println("Cristaux restants : "
+                            + heros.getMineralsQuantity());
+                }
+
                 if(armeObtenus) {
                     System.out.println("heros a toucher une arme !");
                     heros.getInventaire().ajouterItem(type);
@@ -227,10 +291,14 @@ public class LabyrintheGame implements Game {
                     heros.soigner(1);
                     heros.getInventaire().retirerIndexItem(index);
                 }
+                break;
             case ARME :
                 heros.getInventaire().retirerIndexItem(index);
                 break;
             case POTION_EMPOISONNEE:
+                heros.getInventaire().retirerIndexItem(index);
+            	
+            	heros.getMineralsQuantity();
 
                 // Retirer les cristaux de l'inventaire du héros
                 // et récupérer la quantité réellement perdue.
@@ -243,7 +311,7 @@ public class LabyrintheGame implements Game {
     }
     private boolean verifierChuteDansTrou() {
         Chambre chambre = labyrinthe.getChambreActuelle();
-
+        int health = heros.getHealth();
         if (chambre.getId() != 2) {
             return false;
         }
@@ -251,6 +319,8 @@ public class LabyrintheGame implements Game {
         if (chambre.estTrou(heros.getX(), heros.getY())) {
             heros.setPosition(1, 1);
             System.out.println("Le héros est tombé dans un trou !");
+            System.out.println("Vie héros :" + health);
+            heros.recevoirDegats(1);
             return true;
         }
 
@@ -297,7 +367,8 @@ public class LabyrintheGame implements Game {
 
         // Vérifier si la mission de la chambre est terminée
         verifierMissionActuelle();
-
+        //verifier si le héros n'as plus de vie
+        verifierHeroMort();
         deplacerMonstres();
     }
 
@@ -316,6 +387,7 @@ public class LabyrintheGame implements Game {
 
             for (Monstre monstre : labyrinthe.getMonstres()) {
                 monstre.agir(heros, labyrinthe);
+                gestionnaireCombat.subitDegats(heros, monstre);
             }
 
             compteurTours = 0;

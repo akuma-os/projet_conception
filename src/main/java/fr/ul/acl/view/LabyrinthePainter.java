@@ -982,7 +982,9 @@ public static Rectangle getSlotRect(int i) {
 	private Color couleurPour(TypeRessource type) {
 	    switch (type) {
 	        case POTION: return Color.RED;
-	        default:     return Color.ORANGE;
+            case CRISTAL_ROUGE: return Color.BLUE;
+            case CLE: return Color.black;
+	        default:return Color.ORANGE;
 	    }
 	}
 

@@ -20,10 +20,14 @@ public class ConstructeurChambres {
           
             { TypeRessource.CRISTAL_BLEU, TypeRessource.CRISTAL_JAUNE },
             { TypeRessource.POTION,TypeRessource.CRISTAL_VIOLET},
-            {TypeRessource.ARME,TypeRessource.CRISTAL_ROUGE },
-            
+            {TypeRessource.CRISTAL_ROUGE,
+                TypeRessource.CRISTAL_ROUGE,
+                TypeRessource.CRISTAL_ROUGE,
+                TypeRessource.ARME,
+                TypeRessource.POTION_EMPOISONNEE},
+                            
             {
-            	TypeRessource.POTION, TypeRessource.ARME,TypeRessource.CRISTAL_VIOLET, 
+            	TypeRessource.POTION, TypeRessource.ARME,TypeRessource.CRISTAL_VIOLET, TypeRessource.POTION_EMPOISONNEE, 
             	TypeRessource.CRISTAL_BLEU, TypeRessource.CRISTAL_JAUNE, TypeRessource.CRISTAL_ROUGE 
             },
         };
@@ -339,27 +343,32 @@ public class ConstructeurChambres {
             }
         }
         
-        //génère ressource
+        // Génère les ressources
         for (int y = 2; y < taille - 2; y++) {
             for (int x = 2; x < taille - 2; x++) {
-                if (grille[y][x] == 0
-                    && grille[y - 1][x] == 0
-                    && grille[y + 1][x] == 0
-                    && grille[y][x - 1] == 0
-                    && grille[y][x + 1] == 1
-                    && (x * 3 + y * 5 + variante) % 17 == 0){
+
+                boolean caseDisponible =
+                        grille[y][x] == 0
+                        && grille[y - 1][x] != 4
+                        && grille[y + 1][x] != 4
+                        && grille[y][x - 1] != 4
+                        && grille[y][x + 1] != 4;
+
+                boolean placerRessource;
+
+                if (variante == 2) {
+                    // Chambre volcanique : davantage de ressources
+                    placerRessource = (x * 3 + y * 5 + variante) % 11 == 0;
+                } else {
+                    // Autres chambres : fréquence initiale
+                    placerRessource = (x * 3 + y * 5 + variante) % 17 == 0;
+                }
+
+                if (caseDisponible && placerRessource) {
                     grille[y][x] = 4;
                 }
-                if (grille[y][x] == 0
-                        && grille[y - 1][x] == 0
-                        && grille[y + 1][x] == 1
-                        && grille[y][x - 1] == 0
-                        && grille[y][x + 1] == 0
-                        && (x * 3 + y * 5 + variante) % 17 == 0){
-                        grille[y][x] = 4;
-                    }
-        }                                     
-    }
+            }
+        }
         return grille;
 }
         

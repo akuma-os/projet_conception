@@ -8,14 +8,13 @@ public class Heros {
     private int  health = 4;
     private int cristalCounter = 0;
     private final Inventaire inventaire = new Inventaire(8);
-    
+    private static final long DUREE_INVINCIBILITE = 1500;
+    private long finInvincibilite = 0;
     // Constructeur : position initiale du héros
     public Heros(int x, int y) {
         this.x = x;
         this.y = y;
-    }
-    
-
+    }    
     // Récupérer la position horizontale
     public int getX() {
         return x;
@@ -56,7 +55,13 @@ public class Heros {
         }
     }
     
+    public boolean estInvincible() {
+    	return System.currentTimeMillis() < finInvincibilite;
+    }
     
+    public void herosInvincible(long duree) {
+    	finInvincibilite = System.currentTimeMillis() + duree;
+    }
     
     public void soigner(int qnt) {
     	health = Math.min(4, health + qnt);
@@ -65,7 +70,18 @@ public class Heros {
     public void ajouterCristal(int qnt) {
     	cristalCounter = Math.min(99,  cristalCounter+qnt);
     }
+    public void retirerCristal(int qnt) {
+    	cristalCounter = Math.min(99,  cristalCounter-qnt);
+    }
     
+    public void recevoirDegats(int degats) {
+        if(estInvincible()) {
+        	return;
+        }
+    	health = Math.max(0, health - degats);
+        herosInvincible(DUREE_INVINCIBILITE);
+    }
+
   
     
    

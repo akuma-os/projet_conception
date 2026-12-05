@@ -48,4 +48,9 @@ public class GestionnaireCombat {
         // Retourner true uniquement si cette attaque l'a éliminé
         return monstre.estElimine();
     }
+    public void subitDegats(Heros heros, Monstre monstre ) {
+        if (heros.getHealth() != 0 && estAPortee(heros,monstre)) {
+            heros.recevoirDegats(calculerDegats(heros,monstre));
+        }
+    }
 }
