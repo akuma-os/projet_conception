@@ -135,6 +135,10 @@ public class LabyrintheGame implements Game {
                     
                     System.out.println("Vous n'avez pus de vie ! vous retourner a la chambre : "+ idChambreActuelle);
                     }
+                    if(VieHeros ==0) {
+                    
+                    System.out.println("Vous n'avez pus de vie ! vous retourner a la chambre : "+ idChambreActuelle);
+                    }
                 }
             }
         }
@@ -283,7 +287,31 @@ public class LabyrintheGame implements Game {
         return false;
     }
     
+<<<<<<< HEAD
     
+=======
+public void utiliserItem(int index) {
+    TypeRessource type = heros.getInventaire().getRessource(index);
+    System.out.println("3. utiliserItem index=" + index
+            + " type=" + heros.getInventaire().getRessource(index));
+    if (type == null) return;
+
+    switch (type) {
+        case POTION:
+            if (heros.getHealth() < 4) {
+                heros.soigner(1);
+                heros.getInventaire().retirerIndexItem(index);
+            }
+            break;  
+        case ARME :
+        	heros.getInventaire().retirerIndexItem(index);
+            break;
+        default:
+            break;
+    }
+}
+
+>>>>>>> 09908e624cd43d7247ec8a7262b8d75a94aa52cf
     @Override
     public void evolve(Cmd userCmd) {
 
@@ -417,6 +445,7 @@ public class LabyrintheGame implements Game {
         questionnaireEnAttente = false;
     }
     
+<<<<<<< HEAD
     private void verifierMissionActuelle() {
 
         Chambre chambre = labyrinthe.getChambreActuelle();
@@ -476,3 +505,7 @@ public class LabyrintheGame implements Game {
         return mission.getMessageVictoire();
     }
 }
+=======
+  
+}
+>>>>>>> 09908e624cd43d7247ec8a7262b8d75a94aa52cf

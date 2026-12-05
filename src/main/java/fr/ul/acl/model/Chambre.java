@@ -11,7 +11,10 @@ public class Chambre {
     public static final int PORTE = 3;
     public static final int RESSOURCE = 4;
     public static final int CLE = 5;
+<<<<<<< HEAD
     public static final int TROU = 6;
+=======
+>>>>>>> 09908e624cd43d7247ec8a7262b8d75a94aa52cf
   
     
     
