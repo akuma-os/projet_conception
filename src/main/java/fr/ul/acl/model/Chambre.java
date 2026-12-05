@@ -28,6 +28,10 @@ public class Chambre {
 
     private Porte porte;
     private ZoneQuestionnaire zoneQuestionnaire;
+
+    // Case de la princesse (dernière chambre uniquement), -1 si absente
+    private int princesseX = -1;
+    private int princesseY = -1;
     public Chambre(int id, String nom, int[][] grille) {
         this.id = id;
         this.nom = nom;
@@ -40,6 +44,23 @@ public class Chambre {
 
     public int getId() {
         return id;
+    }
+
+    public void placerPrincesse(int x, int y) {
+        this.princesseX = x;
+        this.princesseY = y;
+    }
+
+    public boolean aPrincesse() {
+        return princesseX >= 0 && princesseY >= 0;
+    }
+
+    public int getPrincesseX() {
+        return princesseX;
+    }
+
+    public int getPrincesseY() {
+        return princesseY;
     }
 
     public String getNom() {

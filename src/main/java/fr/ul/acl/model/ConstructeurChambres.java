@@ -153,6 +153,18 @@ private static final TypeRessource[][] CLE = {
     private static Chambre creerChambre(int id, int[][] grille) {
 
         Chambre chambre = new Chambre(id, "Chambre " + id, grille);
+
+        // Dernière chambre : la princesse occupe une case fixe en bas à droite,
+        // à l'opposé du héros (loin de l'inventaire affiché à droite).
+        // Les cases voisines sont libérées pour qu'elle reste accessible.
+        if (id == 3) {
+            int px = grille[0].length - 2;
+            int py = grille.length - 2;
+            grille[py][px] = Chambre.CASE_LIBRE;
+            grille[py][px - 1] = Chambre.CASE_LIBRE;
+            grille[py - 1][px] = Chambre.CASE_LIBRE;
+            chambre.placerPrincesse(px, py);
+        }
         
         
         
@@ -343,6 +355,9 @@ private static final TypeRessource[][] CLE = {
         }
 
         if (chambre.getId() == 3) {
+            // Le chevalier garde la princesse : placé en premier, juste à côté d'elle
+            placerChevalierGardien(chambre);
+
             for (int i = 0; i < 5; i++) {
                 placerMonstre(chambre, "facile");
             }
@@ -354,9 +369,18 @@ private static final TypeRessource[][] CLE = {
             for (int i = 0; i < 2; i++) {
                 placerMonstre(chambre, "difficile");
             }
-
-            placerMonstre(chambre, "chevalier");
         }
+    }
+
+    // Le chevalier se tient juste à gauche de la princesse et reste près d'elle
+    private static void placerChevalierGardien(Chambre chambre) {
+        int px = chambre.getPrincesseX();
+        int py = chambre.getPrincesseY();
+
+        // Zone de déplacement : à gauche et au-dessus de la princesse (jamais sur sa case)
+        Zone zone = new Zone(px - 4, py - 4, 4, 5);
+
+        chambre.ajouterMonstre(new Chevalier(px - 1, py, zone));
     }
 
     private static void placerMonstre(Chambre chambre, String type) {
@@ -371,7 +395,10 @@ private static final TypeRessource[][] CLE = {
 
         } while (chambre.getGrille()[y][x] != Chambre.CASE_LIBRE
                 || (x == 1 && y == 1)
-                || chambre.estOccupeeParMonstre(x, y));
+                || chambre.estOccupeeParMonstre(x, y)
+                || (chambre.aPrincesse()
+                    && x == chambre.getPrincesseX()
+                    && y == chambre.getPrincesseY()));
 
         Zone zone = new Zone(x - 4, y - 4, 9, 9);
 
