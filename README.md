@@ -90,6 +90,7 @@ Cette commande compile le projet et exécute les tests unitaires.
 Pour lancer l'application graphique, exécutez :
 
 ```sh
+mvn compile 
 mvn exec:java
 ```
 

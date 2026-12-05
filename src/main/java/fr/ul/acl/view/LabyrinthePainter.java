@@ -268,7 +268,44 @@ public class LabyrinthePainter implements GamePainter {
             frameActuelle = 0;
         }
     }
+    // dessiner les trous noirs
+    private void dessinerTrous(
+            Graphics2D crayon,
+            Chambre chambre,
+            int tailleCase) {
 
+        if (chambre.getId() != 2) {
+            return;
+        }
+
+        for (int y = 0; y < chambre.getHauteur(); y++) {
+            for (int x = 0; x < chambre.getLargeur(); x++) {
+
+                if (chambre.estTrou(x, y)) {
+
+                    int px = x * tailleCase;
+                    int py = y * tailleCase;
+                    int marge = 3;
+
+                    crayon.setColor(new Color(65, 25, 15));
+                    crayon.fillOval(
+                            px + marge,
+                            py + marge,
+                            tailleCase - 2 * marge,
+                            tailleCase - 2 * marge
+                    );
+
+                    crayon.setColor(Color.BLACK);
+                    crayon.drawOval(
+                            px + marge,
+                            py + marge,
+                            tailleCase - 2 * marge,
+                            tailleCase - 2 * marge
+                    );
+                }
+            }
+        }
+    }
     // =====================================================
     // 10. DESSIN DU HEROS
     // =====================================================
@@ -686,6 +723,8 @@ public class LabyrinthePainter implements GamePainter {
                     tailleCase,
                     idChambre
             );
+            // Dessiner les trous de la chambre volcanique
+            dessinerTrous(crayon, chambreActuelle, tailleCase);
 
             // 4. Dessiner les portes
             for (int y = 0; y < labyrinthe.getHauteur(); y++) {
@@ -777,40 +816,25 @@ public class LabyrinthePainter implements GamePainter {
     	
     if(healthSheet == null || health < 1 || health > 4){
     	return;
-    			}
-       
+    			}     
     	BufferedImage image;
         int frameWidth;
-        int frameHeight;
-        
-        
-        
-        
-        image = healthSheet;
-        
-        
+        int frameHeight;                               
+        image = healthSheet;                
         frameWidth = HEALTH_FRAME_WIDTH;
-        frameHeight = HEALTH_FRAME_HEIGHT;
-       
-        
-        int index = 4 - health;
-        
+        frameHeight = HEALTH_FRAME_HEIGHT;              
+        int index = 4 - health;       
         int sourceX = index * frameWidth;
-
         int sourceY = 0;
 
         if ( sourceX + frameWidth > image.getWidth()
                 || sourceY + frameHeight > image.getHeight()) {
 
             return;
-        }
-        
-
+        }        
         int destinationX = 11 + HEALTH_BAR_X;
-
         int destinationY = 11 + HEALTH_BAR_Y;
         int espacement = TAILLE_CRISTAUX * 6 / 10;
-
         crayon.drawImage(
                 image,
                 destinationX,
