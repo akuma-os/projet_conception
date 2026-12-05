@@ -101,7 +101,7 @@ public class Chambre {
     	boolean potionObtenus = this.estPotionVie(x,y);
     	boolean cristalObtenus = this.estCristal(x, y);
     	boolean armeObtenus = this.estArme(x, y); 
-    	
+    	boolean potionEmpoisonneeObtenus = this.estPotionEmpoisonnee(x, y);
     	if(cleObtenus) {
     		 this.getRessources().removeIf(ressource -> 
              ressource.getX() == x && ressource.getY() == y
@@ -121,7 +121,13 @@ public class Chambre {
    		 grille[y][x] = CASE_LIBRE;
    		 return potionObtenus;
    	}
-   	
+        if(potionEmpoisonneeObtenus) {
+		 this.getRessources().removeIf(ressource -> 
+        ressource.getX() == x && ressource.getY() == y
+    );
+		 grille[y][x] = CASE_LIBRE;
+		 return potionEmpoisonneeObtenus;
+	}
     	if(cristalObtenus) {
    		 this.getRessources().removeIf(ressource -> 
             ressource.getX() == x && ressource.getY() == y
@@ -202,7 +208,13 @@ public class Chambre {
         return r != null && r.getType() == TypeRessource.POTION;
         
     }
-    
+    // Vérifier si une case est une potion de poison
+    public boolean estPotionEmpoisonnee(int x, int y) {
+        Ressource r = estRessource(x,y);
+        
+        return r != null && r.getType() == TypeRessource.POTION_EMPOISONNEE;
+        
+    }
     // Vérifier si une case est une arme
     public boolean estArme(int x, int y) {
         Ressource r = estRessource(x,y);
@@ -230,31 +242,31 @@ public class Chambre {
     public boolean recupereObjet(Heros heros, int x, int y) {
 
     
-    Ressource ressource = estRessource(x,y);
-    
-    if(ressource == null) {
-        return false;
-    }
-    
-    switch (ressource.getType()) {
-    case CRISTAL_BLEU :
-    case CRISTAL_ROUGE :
-    case CRISTAL_VIOLET :
-    case CRISTAL_JAUNE :
-    case CLE :
-        return false; //sont ignorer et ne vont pas dans l'inventaire
-        default :
-            break; // les autres objets vont dans l'inventaire
-    }
-    
-    //vérifier la place disponible dans l'inventaire du héros 
-    if(!emplacementLibre(heros)) {
-        return false;
-    }
-    
-        RetirerRessource(x,y);
-        System.out.println("l'objet "+ ressource.getType() + "a été ajouté");
-        return heros.getInventaire().ajouterItem(ressource.getType());
+        Ressource ressource = estRessource(x,y);
+        
+        if(ressource == null) {
+            return false;
+        }
+        
+        switch (ressource.getType()) {
+        case CRISTAL_BLEU :
+        case CRISTAL_ROUGE :
+        case CRISTAL_VIOLET :
+        case CRISTAL_JAUNE :
+        case CLE :
+            return false; //sont ignorer et ne vont pas dans l'inventaire
+            default :
+                break; // les autres objets vont dans l'inventaire
+        }
+        
+        //vérifier la place disponible dans l'inventaire du héros 
+        if(!emplacementLibre(heros)) {
+            return false;
+        }
+        
+            RetirerRessource(x,y);
+            System.out.println("l'objet "+ ressource.getType() + "a été ajouté");
+            return heros.getInventaire().ajouterItem(ressource.getType());
     }           
     // Vérifier si le déplacement est possible
     public boolean deplacementPossible(int x, int y) {
