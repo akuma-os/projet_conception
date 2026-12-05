@@ -96,7 +96,8 @@ public class LabyrintheGame implements Game {
         }
     }
     private void verifierTransition() {
-
+    	
+    	int VieHeros = heros.getHealth();
         int x = heros.getX();
         int y = heros.getY();
 
@@ -129,6 +130,10 @@ public class LabyrintheGame implements Game {
                         questionnaireEnAttente = false;
 
                         //simulerMissionTerminee();
+                    }
+                    if(VieHeros ==0) {
+                    
+                    System.out.println("Vous n'avez pus de vie ! vous retourner a la chambre : "+ idChambreActuelle);
                     }
                 }
             }
@@ -434,6 +439,7 @@ public void utiliserItem(int index) {
     public void terminerQuestionnaire() {
         questionnaireEnAttente = false;
     }
+<<<<<<< HEAD
     private void verifierMissionActuelle() {
 
         Chambre chambre = labyrinthe.getChambreActuelle();
@@ -492,4 +498,8 @@ public void utiliserItem(int index) {
 
         return mission.getMessageVictoire();
     }
+=======
+    
+  
+>>>>>>> 09908e6 (ajout de la gestion de dégat subit par le héros)
 }
