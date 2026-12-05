@@ -10,9 +10,10 @@ public class Chambre {
     public static final int OBSTACLE = 2;
     public static final int PORTE = 3;
     public static final int RESSOURCE = 4;
-    public static final int CLE = 5;   
-    public static final int TROU = 6;
-    private Mission mission;    
+    public static final int CLE = 5;
+  
+    
+    
     private final int id;
     private final String nom;
     private final int[][] grille;
@@ -128,7 +129,6 @@ public class Chambre {
     // Ajouter une cle
     public void ajouterCle(Ressource ressource) {
         ressources.add(ressource);
-        
         int x = ressource.getX();
         int y = ressource.getY();
 
@@ -137,8 +137,9 @@ public class Chambre {
                 && grille[y][x] == CASE_LIBRE) {
         	grille[y][x] = CLE;
         }
-
+        if(id == 3) {
         
+        }
     }
     
     

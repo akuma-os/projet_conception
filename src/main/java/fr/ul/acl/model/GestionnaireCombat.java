@@ -19,6 +19,14 @@ public class GestionnaireCombat {
         }
     }
 
+public void subitDegats(Heros heros, Monstre monstre ) {
+	  if (heros.getHealth() != 0 && estAPortee(heros,monstre)) {
+      	heros.recevoirDegats(calculerDegats(heros,monstre));
+      	System.out.println("Héros touché, vie = " + heros.getHealth());
+      }
+}
+    
+    
     public boolean verifierElimination(Monstre monstre) {
         return monstre.estElimine();
     }

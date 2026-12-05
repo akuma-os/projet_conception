@@ -41,7 +41,7 @@ public class ConstructeurChambres {
             {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
             {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
             {1, 0, 1, 1, 1, 0, 2, 1, 1, 0, 0, 1},
-            {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1},
+            {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1},
             {1, 2, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1},
             {1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1},
             {1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1},
@@ -318,7 +318,7 @@ public class ConstructeurChambres {
             }
         }
         
-      //génère clé
+     /* //génère clé
         
         for (int y = 2; y < taille - 2; y++) {
             for (int x = 2; x < taille - 2; x++) {
@@ -333,7 +333,7 @@ public class ConstructeurChambres {
                 }
                 
             }
-        }
+        } */
         
         //génère ressource
         for (int y = 2; y < taille - 2; y++) {
