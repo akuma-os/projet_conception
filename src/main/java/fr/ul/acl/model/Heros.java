@@ -10,6 +10,10 @@ public class Heros {
     private final Inventaire inventaire = new Inventaire(8);
     private static final long DUREE_INVINCIBILITE = 1500;
     private long finInvincibilite = 0;
+    // Direction vers laquelle regarde le héros
+    // Par défaut : droite
+    private int directionX = 1;
+    private int directionY = 0;
     // Constructeur : position initiale du héros
     public Heros(int x, int y) {
         this.x = x;
@@ -24,7 +28,13 @@ public class Heros {
     public int getY() {
         return y;
     }
-    
+    public int getDirectionX() {
+            return directionX;
+    }
+
+    public int getDirectionY() {
+        return directionY;
+    }
     //Récupérer la vie du heros
     public int getHealth () {
     return health;
@@ -43,6 +53,12 @@ public class Heros {
     }
 
     public void deplacer(int dx, int dy, Labyrinthe labyrinthe) {
+
+        // Mémoriser la direction, même si le déplacement est bloqué
+        if (dx != 0 || dy != 0) {
+            directionX = dx;
+            directionY = dy;
+        }
 
         int nouvelX = x + dx;
         int nouvelY = y + dy;
@@ -71,7 +87,7 @@ public class Heros {
     	cristalCounter = Math.min(99,  cristalCounter+qnt);
     }
     public void retirerCristal(int qnt) {
-    	cristalCounter = Math.min(99,  cristalCounter-qnt);
+    	cristalCounter = Math.max(0, cristalCounter - qnt);
     }
     
     public void recevoirDegats(int degats) {
@@ -80,9 +96,6 @@ public class Heros {
         }
     	health = Math.max(0, health - degats);
         herosInvincible(DUREE_INVINCIBILITE);
-    }
-
-  
-    
+    }    
    
 }

@@ -146,24 +146,44 @@ public class LabyrintheGame implements Game {
 
     }
     private void verifierHeroMort() {
-    	 if(heros.getHealth() > 0) {
-             return;
-    	 }
-    	 
-    	 Chambre chambreActuelle = labyrinthe.getChambreActuelle();
-    	    int idChambreActuelle = chambreActuelle.getId();
 
-    	    // Chambre précédente, ou la même si on est dans la première
-    	    int nouvelId = Math.max(0, idChambreActuelle - 1);
+        if (heros.getHealth() > 0) {
+            return;
+        }
 
-    	    System.out.println("Le heros n'as plus de vie ! nouvelle chambre actuelle  : " + nouvelId);
+        int idChambreActuelle =
+                labyrinthe.getChambreActuelle().getId();
 
-    	    labyrinthe.changerChambre(nouvelId);
-    	    heros.setPosition(1, 1);
-    	    heros.soigner(4);                      
+        // Revenir à la chambre précédente
+        int nouvelId = Math.max(0, idChambreActuelle - 1);
 
-    	    questionnaireDeclenche = false;
-    	    questionnaireEnAttente = false;
+        // Synchroniser et réinitialiser la progression
+        gestionnaireProgression.revenirApresMort(nouvelId);
+
+        // Changer de chambre
+        labyrinthe.changerChambre(nouvelId);
+
+        // Réinitialiser la mission de cette chambre
+        Chambre chambreRetour = labyrinthe.getChambreActuelle();
+
+        Mission mission = chambreRetour.getMission();
+
+        if (mission != null) {
+            mission.reinitialiser();
+        }
+
+        // Réinitialiser le héros
+        heros.setPosition(1, 1);
+        heros.soigner(4);
+
+        // Réinitialiser l'état du questionnaire
+        questionnaireDeclenche = false;
+        questionnaireEnAttente = false;
+
+        System.out.println(
+            "Le héros est mort ! Retour à la chambre "
+            + nouvelId + ". Mission et questionnaire à refaire."
+        );
     }
     protected boolean InteractionRessource () {
             
@@ -348,7 +368,14 @@ public class LabyrintheGame implements Game {
                 break;
 
             case ATTACK:
-                attaquerMonstre();
+
+                // Priorité à la destruction d'un obstacle devant le héros
+                if (!detruireObstacleDevant()) {
+
+                    // S'il n'y a pas d'obstacle, attaquer un monstre
+                    attaquerMonstre();
+                }
+
                 break;
 
             case IDLE:
@@ -386,8 +413,23 @@ public class LabyrintheGame implements Game {
         if (compteurTours >= 5) {
 
             for (Monstre monstre : labyrinthe.getMonstres()) {
-                monstre.agir(heros, labyrinthe);
-                gestionnaireCombat.subitDegats(heros, monstre);
+
+                if (monstre.estElimine()) {
+                    continue;
+                }
+
+                // Si le monstre est déjà adjacent au héros,
+                // il attaque sans se déplacer.
+                if (gestionnaireCombat.estAPortee(heros, monstre)) {
+
+                    gestionnaireCombat.subitDegats(heros, monstre);
+
+                } else {
+
+                    // Sinon, il se déplace vers le héros
+                    // ou aléatoirement.
+                    monstre.agir(heros, labyrinthe);
+                }
             }
 
             compteurTours = 0;
@@ -465,10 +507,26 @@ public class LabyrintheGame implements Game {
 
         Mission mission = chambre.getMission();
 
-        if (mission == null || !mission.estTerminee()) {
+        if (mission == null ) {
             return;
         }
+        // Mise à jour de la mission de la chambre 0
+        if (mission instanceof MissionDestructionObstacles) {
 
+            ((MissionDestructionObstacles) mission)
+                    .verifierPosition(heros, chambre);
+        }
+
+        // Mise à jour de la mission de la chambre 1
+        else if (mission instanceof MissionEliminationMonstres) {
+
+            ((MissionEliminationMonstres) mission)
+                    .verifierEliminations(chambre);
+        }
+        // Vérifier si la mission est terminée
+        if (!mission.estTerminee()) {
+            return;
+        }
         // Chambre 4 : la fin du jeu dépend de la mission finale.
         if (chambre.getId() == 3) {
             victoire = true;
@@ -516,5 +574,25 @@ public class LabyrintheGame implements Game {
                 (MissionFinale) chambre.getMission();
 
         return mission.getMessageVictoire();
+    }
+    private boolean detruireObstacleDevant() {
+
+        Chambre chambre = labyrinthe.getChambreActuelle();
+
+        // Coordonnées de la case située devant le héros
+        int xObstacle = heros.getX() + heros.getDirectionX();
+        int yObstacle = heros.getY() + heros.getDirectionY();
+
+        // Vérifier s'il y a un obstacle devant le héros
+        if (chambre.estObstacle(xObstacle, yObstacle)) {
+
+            chambre.detruireObstacle(xObstacle, yObstacle);
+
+            System.out.println("Obstacle détruit !");
+
+            return true;
+        }
+
+        return false;
     }
 }
