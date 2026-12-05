@@ -30,6 +30,16 @@ public class Inventaire {
 	public boolean retirerItem(TypeRessource ressource) {
 		return objets.remove(ressource);
 	}
+	
+	/*public boolean retirerCristauxInventaire(TypeRessource ressource) {
+		objets.removeIf(ressource -->
+		 ressource == TypeRessource.CRISTAL_BLEU
+         || ressource == TypeRessource.CRISTAL_ROUGE
+         || ressource == TypeRessource.CRISTAL_JAUNE
+         || ressource == TypeRessource.CRISTAL_VIOLET);
+}*/
+			
+	
 	public TypeRessource getRessource(int i) {
 		if( i <0 || i >= objets.size()) {
 			return null;

@@ -11,6 +11,7 @@ public class Chambre {
     public static final int PORTE = 3;
     public static final int RESSOURCE = 4;
     public static final int CLE = 5;
+    public static final int TROU = 6;
   
     
     
@@ -24,6 +25,7 @@ public class Chambre {
     private final List<Monstre> monstres = new ArrayList<>();
     private Porte porte;
     private ZoneQuestionnaire zoneQuestionnaire;
+    private Mission mission;
     public Chambre(int id, String nom, int[][] grille) {
         this.id = id;
         this.nom = nom;
@@ -83,6 +85,7 @@ public class Chambre {
     	boolean potionObtenus = this.estPotionVie(x,y);
     	boolean cristalObtenus = this.estCristal(x, y);
     	boolean armeObtenus = this.estArme(x, y); 
+    	boolean potionEmpoisonneeObtenus = this.estPotionEmpoisonnee(x, y);
     	
     	if(cleObtenus) {
     		 this.getRessources().removeIf(ressource -> 
@@ -103,7 +106,14 @@ public class Chambre {
    		 grille[y][x] = CASE_LIBRE;
    		 return potionObtenus;
    	}
-   	
+    	
+	if(potionEmpoisonneeObtenus) {
+		 this.getRessources().removeIf(ressource -> 
+        ressource.getX() == x && ressource.getY() == y
+    );
+		 grille[y][x] = CASE_LIBRE;
+		 return potionEmpoisonneeObtenus;
+	}
     	if(cristalObtenus) {
    		 this.getRessources().removeIf(ressource -> 
             ressource.getX() == x && ressource.getY() == y
@@ -196,7 +206,13 @@ public class Chambre {
         return r != null && r.getType() == TypeRessource.ARME;
         
     }
-    
+ // Vérifier si une case est une potion de poison
+    public boolean estPotionEmpoisonnee(int x, int y) {
+        Ressource r = estRessource(x,y);
+        
+        return r != null && r.getType() == TypeRessource.POTION_EMPOISONNEE;
+        
+    }
     
     // Vérifier si une case est un cristal 
     public boolean estCristal(int x, int y) {
@@ -228,6 +244,7 @@ public class Chambre {
     case CRISTAL_VIOLET :
     case CRISTAL_JAUNE :
     case CLE :
+    case POTION_EMPOISONNEE :
         return false; //sont ignorer et ne vont pas dans l'inventaire
         default :
             break; // les autres objets vont dans l'inventaire
@@ -353,6 +370,7 @@ public class Chambre {
     public ZoneQuestionnaire getZoneQuestionnaire() {
         return zoneQuestionnaire;
     }
+    
     public void setMission(Mission mission) {
             this.mission = mission;
         }

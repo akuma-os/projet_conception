@@ -66,6 +66,10 @@ public class Heros {
     	cristalCounter = Math.min(99,  cristalCounter+qnt);
     }
     
+    public void retirerCristal(int qnt) {
+    	cristalCounter = Math.min(99,  cristalCounter-qnt);
+    }
+    
     public void recevoirDegats(int degats) {
         health = Math.max(0, health - degats);
     }

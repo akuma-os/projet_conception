@@ -20,10 +20,10 @@ public class ConstructeurChambres {
           
             { TypeRessource.CRISTAL_BLEU, TypeRessource.CRISTAL_JAUNE },
             { TypeRessource.POTION,TypeRessource.CRISTAL_VIOLET},
-            {TypeRessource.ARME,TypeRessource.CRISTAL_ROUGE },
+            {TypeRessource.ARME,TypeRessource.CRISTAL_ROUGE, TypeRessource.POTION_EMPOISONNEE },
             
             {
-            	TypeRessource.POTION, TypeRessource.ARME,TypeRessource.CRISTAL_VIOLET, 
+            	TypeRessource.POTION,  TypeRessource.ARME,TypeRessource.CRISTAL_VIOLET, TypeRessource.POTION_EMPOISONNEE,
             	TypeRessource.CRISTAL_BLEU, TypeRessource.CRISTAL_JAUNE, TypeRessource.CRISTAL_ROUGE 
             },
         };
