@@ -1,25 +1,20 @@
-
 package fr.ul.acl.model;
-
 import java.util.List;
 
 public class GestionnaireProgression {
 
     private BanqueQuestions banqueQuestions;
     private Questionnaire questionnaireActuel;
-
     // ID de la chambre actuelle : 0, 1, 2, 3 
     private int idChambreActuelle;
-
     // Etat de la progression
     private boolean missionTerminee;
     private boolean questionnaireReussi;
     private boolean cleObtenue;
-
     // Etat de la porte et de la zone du questionnaire
     private boolean porteAccessible;
     private boolean zoneQuestionnaireAccessible;
-
+    
     public GestionnaireProgression(BanqueQuestions banqueQuestions) {
 
         if (banqueQuestions == null) {

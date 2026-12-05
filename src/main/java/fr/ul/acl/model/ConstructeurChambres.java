@@ -28,15 +28,10 @@ public class ConstructeurChambres {
             },
         };
   
-private static final TypeRessource[][] CLE = {
-		{TypeRessource.CLE},
-		{TypeRessource.CLE}
-};
-   
-    
-   
-    
-    
+    private static final TypeRessource[][] CLE = {
+            {TypeRessource.CLE},
+            {TypeRessource.CLE}
+    };                
     private ConstructeurChambres() {
     }
 
@@ -60,7 +55,9 @@ private static final TypeRessource[][] CLE = {
         chambres.add(creerChambre(0, grille12));
         chambres.add(creerChambre(1, genererGrille(20, 1)));
         chambres.add(creerChambre(2, genererGrille(30, 2)));
+        chambres.get(2).setMission(new MissionVolcan());
         chambres.add(creerChambre(3, genererGrille(50, 3)));
+        chambres.get(3).setMission(new MissionFinale());
         return chambres;
     }
 
