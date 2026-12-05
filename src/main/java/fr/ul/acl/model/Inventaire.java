@@ -39,6 +39,10 @@ public class Inventaire {
 		return objets.remove(ressource);
 	}
 
+	public boolean contient(TypeRessource ressource) {
+		return objets.contains(ressource);
+	}
+
 	public TypeRessource getRessource(int i) {
 		if( i <0 || i >= objets.size()) {
 			return null;

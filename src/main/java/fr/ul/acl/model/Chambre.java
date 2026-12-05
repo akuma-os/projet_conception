@@ -28,6 +28,7 @@ public class Chambre {
 
     private Porte porte;
     private ZoneQuestionnaire zoneQuestionnaire;
+    private Mission mission;
     public Chambre(int id, String nom, int[][] grille) {
         this.id = id;
         this.nom = nom;
@@ -68,6 +69,37 @@ public class Chambre {
 
     public List<Monstre> getMonstres() {
         return monstres;
+    }
+
+    public Mission getMission() {
+        return mission;
+    }
+
+    public void setMission(Mission mission) {
+        this.mission = mission;
+    }
+
+    public int getNombreObstacles() {
+        int nombre = 0;
+        for (int[] ligne : grille) {
+            for (int cellule : ligne) {
+                if (cellule == OBSTACLE) {
+                    nombre++;
+                }
+            }
+        }
+        return nombre;
+    }
+
+    public boolean detruireObstacle(int x, int y) {
+        if (x < 0 || x >= largeur || y < 0 || y >= hauteur
+                || grille[y][x] != OBSTACLE) {
+            return false;
+        }
+
+        grille[y][x] = CASE_LIBRE;
+        decors.removeIf(decor -> decor.getX() == x && decor.getY() == y);
+        return true;
     }
 
     // Ajouter un décor sur une case libre

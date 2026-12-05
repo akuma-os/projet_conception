@@ -132,9 +132,10 @@ public class LabyrintheController implements GameController {
                     choix[0]
             );
 
-            // Si le joueur ferme la fenêtre, on lui redemande de répondre
+            // Fermer la fenêtre suspend le questionnaire jusqu'au prochain passage.
             if (reponse == null) {
-                continue;
+                game.terminerQuestionnaire();
+                return;
             }
 
             // Transmettre la réponse au modèle
@@ -145,7 +146,7 @@ public class LabyrintheController implements GameController {
                 JOptionPane.showMessageDialog(
                         null,
                         "Bravo ! Bonne réponse.\n"
-                        + "Tu as obtenu la clé de cette chambre !",
+                        + "Récupère aussi la clé pour franchir la porte.",
                         "Questionnaire réussi",
                         JOptionPane.INFORMATION_MESSAGE
                 );

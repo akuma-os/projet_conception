@@ -73,25 +73,44 @@ public class GestionnaireProgression {
     // 1. VERIFIER LA MISSION
     // =====================================================
 
-    public void verifierMission() {
+    public boolean verifierMission(Heros heros, Chambre chambre) {
+        if (heros == null || chambre == null) {
+            throw new IllegalArgumentException(
+                    "Le héros et la chambre ne peuvent pas être nuls.");
+        }
+        if (chambre.getId() != idChambreActuelle) {
+            return false;
+        }
 
+        Mission mission = chambre.getMission();
+        if (mission == null || !mission.verifierObjectif(heros, chambre)) {
+            return false;
+        }
+
+        validerMission();
+        return true;
+    }
+
+    public void verifierMission() {
         if (missionTerminee) {
+            rendreZoneQuestionnaireAccessible();
             rendrePorteAccessible();
         }
     }
 
-    // =====================================================
-    // 2. RENDRE LA PORTE ET LA ZONE ACCESSIBLES
-    // =====================================================
-
-    public void rendrePorteAccessible() {
-
+    public void rendreZoneQuestionnaireAccessible() {
         if (!missionTerminee) {
             return;
         }
 
-        porteAccessible = true;
         zoneQuestionnaireAccessible = true;
+    }
+
+    public void rendrePorteAccessible() {
+        if (missionTerminee
+                && (idChambreActuelle >= 2 || questionnaireReussi)) {
+            porteAccessible = true;
+        }
     }
 
     // =====================================================
@@ -147,6 +166,7 @@ public class GestionnaireProgression {
         if (correcte) {
             questionnaireReussi = true;
             attribuerCle();
+            rendrePorteAccessible();
         }
 
         return correcte;
@@ -167,7 +187,7 @@ public class GestionnaireProgression {
     // MISSION TERMINEE
     // =====================================================
 
-    public void validerMission() {
+    private void validerMission() {
 
         missionTerminee = true;
 
@@ -178,14 +198,19 @@ public class GestionnaireProgression {
     // 5. AUTORISER LA TRANSITION
     // =====================================================
 
-    public boolean autoriserTransition() {
+    public boolean autoriserTransition(Heros heros) {
+        if (heros == null) {
+            throw new IllegalArgumentException("Le héros ne peut pas être nul.");
+        }
 
-        return porteAccessible && cleObtenue;
+        return porteAccessible
+                && cleObtenue
+                && heros.getInventaire().contient(TypeRessource.CLE);
     }
 
-    public boolean passerChambreSuivante() {
+    public boolean passerChambreSuivante(Heros heros) {
 
-        if (!autoriserTransition()) {
+        if (!autoriserTransition(heros)) {
             return false;
         }
 
