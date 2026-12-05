@@ -46,7 +46,7 @@ private static final TypeRessource[][] CLE = {
             {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
             {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
             {1, 0, 1, 1, 1, 0, 2, 1, 1, 0, 0, 1},
-            {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1},
+            {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1},
             {1, 2, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1},
             {1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1},
             {1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1},
@@ -278,7 +278,7 @@ private static final TypeRessource[][] CLE = {
             }
         }
         
-      //génère clé
+     /* //génère clé
         
         for (int y = 2; y < taille - 2; y++) {
             for (int x = 2; x < taille - 2; x++) {
@@ -293,7 +293,7 @@ private static final TypeRessource[][] CLE = {
                 }
                 
             }
-        }
+        } */
         
         //génère ressource
         for (int y = 2; y < taille - 2; y++) {

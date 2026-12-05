@@ -12,7 +12,7 @@ public class Chambre {
     public static final int PORTE = 3;
     public static final int RESSOURCE = 4;
     public static final int CLE = 5;
-   
+  
     
     
     private final int id;
@@ -152,7 +152,6 @@ public class Chambre {
  // Ajouter une cle
     public void ajouterCle(Ressource ressource) {
         ressources.add(ressource);
-        
         int x = ressource.getX();
         int y = ressource.getY();
 
@@ -160,6 +159,9 @@ public class Chambre {
                 && y >= 0 && y < hauteur
                 && grille[y][x] == CASE_LIBRE) {
         	grille[y][x] = CLE;
+        }
+        if(id == 3) {
+        
         }
     }
     

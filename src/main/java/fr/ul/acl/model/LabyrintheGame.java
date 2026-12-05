@@ -170,7 +170,6 @@ protected boolean InteractionRessource () {
     		//interaction cristaux
     		if(cristalObtenus) {
         		System.out.println("Heros a toucher cristal !");
-        		heros.getInventaire().ajouterItem(type);
         		heros.ajouterCristal(1);
         		System.out.println(heros.getMineralsQuantity());
         		return true;
@@ -211,6 +210,7 @@ public void utiliserItem(int index) {
                 heros.soigner(1);
                 heros.getInventaire().retirerIndexItem(index);
             }
+            break;  
         case ARME :
         	heros.getInventaire().retirerIndexItem(index);
             break;
@@ -279,6 +279,7 @@ public void utiliserItem(int index) {
 
             for (Monstre monstre : labyrinthe.getMonstres()) {
                 monstre.agir(heros, labyrinthe);
+                gestionnaireCombat.subitDegats(heros, monstre);
             }
 
             compteurTours = 0;
