@@ -32,6 +32,7 @@ public class LabyrintheGame implements Game {
     private Heros heros;
     private Labyrinthe labyrinthe;
     private int compteurTours = 0;
+    private int vagueActuelle = 1;
     private final GestionnaireCombat gestionnaireCombat = new GestionnaireCombat();
 
     private boolean questionnaireDeclenche;
@@ -365,6 +366,9 @@ public class LabyrintheGame implements Game {
         // Vérifier l'interaction avec les ressources
         InteractionRessource();
 
+        verifierVagues();
+
+        verifierSauvetagePrincesse();
         // Vérifier si la mission de la chambre est terminée
         verifierMissionActuelle();
         //verifier si le héros n'as plus de vie
@@ -392,6 +396,65 @@ public class LabyrintheGame implements Game {
 
             compteurTours = 0;
         }
+    }
+
+    private void verifierVagues() {
+        Chambre chambre = labyrinthe.getChambreActuelle();
+
+        if (chambre.getId() != 3){
+            return;
+        }
+
+        Mission mission = chambre.getMission();
+
+        if(!(mission instanceof MissionFinale)) {
+            return;
+        }
+
+        MissionFinale missionFinale = (MissionFinale) mission;
+
+        //Passage à la deuxième vague : 
+
+        if (vagueActuelle==1
+            && missionFinale.getMonstresFacilesElimines() >=5) {
+                vagueActuelle = 2;
+
+                ConstructeurChambres.ajouterVague(chambre,2,heros);
+
+                System.out.println("Vague 2 : monstres intermédiaires !");
+            }
+        
+        //Passage à la troisième vague :
+
+        else if (vagueActuelle == 2
+                && missionFinale.getMonstresIntermediairesElimines() >=3) {
+                    vagueActuelle = 3;
+
+                    ConstructeurChambres.ajouterVague(chambre, 3, heros);
+                    System.out.println("Vague 3 : monstres difficiles !");
+                }
+        
+        //Apparition du chevalier et de la princesse :
+    
+        else if (vagueActuelle == 3 
+                && missionFinale.groupesMonstresElimines()) {
+
+                    int px = chambre.getLargeur() - 2;
+                    int py = chambre.getHauteur() -2;
+
+                    //attend que le héros quitte les cases d'apparition
+
+                    if (heros.getY() == py
+                        && (heros.getX() == px || heros.getX() == px -1)) {
+                            return;
+                        }
+
+                    ConstructeurChambres.ajouterBossFinal(chambre);
+
+                    vagueActuelle = 4;
+
+                    System.out.println("Combat final contre le chevalier !");
+                }
     }
 
     private void attaquerMonstre() {
@@ -481,6 +544,19 @@ public class LabyrintheGame implements Game {
         }
     }
    
+    private void verifierSauvetagePrincesse() {
+        Chambre chambre = labyrinthe.getChambreActuelle();
+
+        if (chambre.getId() !=3 || !chambre.aPrincesse()) {
+            return;
+        }
+        int distance = Math.abs(heros.getX() - chambre.getPrincesseX())
+                    + Math.abs(heros.getY() - chambre.getPrincesseY());
+        
+        if (distance <=1) {
+            libererPrincesse();
+        }
+    }
 
     public void libererPrincesse() {
 

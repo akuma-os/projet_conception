@@ -203,7 +203,6 @@ public class ConstructeurChambres {
             grille[py][px] = Chambre.CASE_LIBRE;
             grille[py][px - 1] = Chambre.CASE_LIBRE;
             grille[py - 1][px] = Chambre.CASE_LIBRE;
-            chambre.placerPrincesse(px, py);
         } 
         
         TypeDecor[] themes = THEMES[id];
@@ -381,21 +380,40 @@ public class ConstructeurChambres {
         }
 
         if (chambre.getId() == 3) {
+
+
             for (int i = 0; i < 5; i++) {
                 placerMonstre(chambre, "facile");
             }
 
-            for (int i = 0; i < 3; i++) {
-                placerMonstre(chambre, "intermediaire");
-            }
-
-            for (int i = 0; i < 2; i++) {
-                placerMonstre(chambre, "difficile");
-            }
-
-            placerMonstre(chambre, "chevalier");
         }
     }
+
+    public static void ajouterVague(Chambre chambre, int vague, Heros heros) {
+        if (vague == 2) {
+            for (int i=0;i<3;i++) {
+                placerMonstre(chambre, "intermediaire", heros.getX(), heros.getY());
+            }
+        }
+
+        if (vague ==3) {
+            for (int i=0;i<2;i++){
+                placerMonstre(chambre, "difficile", heros.getX(), heros.getY());
+            }
+        }
+    }
+
+    public static void ajouterBossFinal(Chambre chambre) {
+
+    int px = chambre.getLargeur() - 2;
+    int py = chambre.getHauteur() - 2;
+
+    // Faire apparaître la princesse
+    chambre.placerPrincesse(px, py);
+
+    // Faire apparaître le chevalier
+    placerChevalierGardien(chambre);
+}
 
 
     // Le chevalier se tient juste à gauche de la princesse et reste près d'elle
@@ -408,7 +426,12 @@ public class ConstructeurChambres {
 
         chambre.ajouterMonstre(new Chevalier(px - 1, py, zone));
     }
-    private static void placerMonstre(Chambre chambre, String type) {
+
+    private static void placerMonstre(Chambre chambre, String type){
+        placerMonstre(chambre, type, 1,1);
+    }
+
+    private static void placerMonstre(Chambre chambre, String type, int herosX, int herosY) {
 
         Random random = new Random();
         int x;
@@ -420,7 +443,11 @@ public class ConstructeurChambres {
 
         } while (chambre.getGrille()[y][x] != Chambre.CASE_LIBRE
                 || (x == 1 && y == 1)
-                || chambre.estOccupeeParMonstre(x, y));
+                || (x == herosX && y == herosY)
+                || chambre.estOccupeeParMonstre(x, y)
+                || (chambre.aPrincesse() 
+                && x == chambre.getPrincesseX()
+                && y == chambre.getPrincesseY()));
 
         Zone zone = new Zone(x - 4, y - 4, 9, 9);
 
