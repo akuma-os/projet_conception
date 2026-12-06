@@ -1,4 +1,5 @@
 package fr.ul.acl.model;
+import java.util.Collections;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +58,9 @@ public class ConstructeurChambres {
         };
        
         chambres.add(creerChambre(0, grille12));
+        chambres.get(0).setMission(new MissionDestructionObstacles());
         chambres.add(creerChambre(1, genererGrille(20, 1)));
+        chambres.get(1).setMission(new MissionEliminationMonstres());
         chambres.add(creerChambre(2, genererGrille(30, 2)));
         chambres.get(2).setMission(new MissionVolcan());
         chambres.add(creerChambre(3, genererGrille(50, 3)));
@@ -70,7 +73,7 @@ public class ConstructeurChambres {
         Random random = new Random();
         int nombreTrous = 12;
         int trousAjoutes = 0;
-
+        
         while (trousAjoutes < nombreTrous) {
 
             int x = 1 + random.nextInt(chambre.getLargeur() - 2);
@@ -83,7 +86,11 @@ public class ConstructeurChambres {
 
             // Ne pas placer de trou sur la zone questionnaire
             ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
-
+            if (zone != null
+                    && x == zone.getX()
+                    && y == zone.getY()) {
+                continue;
+            }
             if (zone != null && zone.contientHeros(x, y)) {
                 continue;
             }
@@ -203,6 +210,7 @@ public class ConstructeurChambres {
             grille[py][px] = Chambre.CASE_LIBRE;
             grille[py][px - 1] = Chambre.CASE_LIBRE;
             grille[py - 1][px] = Chambre.CASE_LIBRE;
+            grille[py - 1][px - 1] = Chambre.CASE_LIBRE;
         } 
         
         TypeDecor[] themes = THEMES[id];
@@ -236,7 +244,10 @@ public class ConstructeurChambres {
         if (id != 3) {
             ajouterZoneCentrale(chambre, grille);
         }
-
+        if (id == 0) {
+                ajouterObstaclesSurCheminVersQuestionnaire(chambre);
+                ajouterObstaclesAutourQuestionnaire(chambre);
+            }
         // Ajouter une porte de sortie pour les chambres 0, 1 et 2
         if (id < 3) {
             chambre.ajouterPorte(grille[0].length - 2, 1);
@@ -250,8 +261,104 @@ public class ConstructeurChambres {
 
         return chambre;
     }
+     private static void ajouterObstaclesSurCheminVersQuestionnaire(
+            Chambre chambre) {
+        ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
+        List<int[]> chemin = trouverChemin(
+                chambre, 1, 1, zone.getX(), zone.getY());
+        int dernierIndexEligible = chemin.size() - 3;
+        int premierIndex = Math.min(3, dernierIndexEligible);
+        int[] indicesObstacles = premierIndex == dernierIndexEligible
+                ? new int[] {premierIndex}
+                : new int[] {premierIndex, dernierIndexEligible};
 
+        for (int index : indicesObstacles) {
+            int[] position = chemin.get(index);
+            chambre.ajouterDecor(
+                    new Decor(TypeDecor.ARBRE_VERT, position[0], position[1])
+            );
+        }
+    }
+    private static List<int[]> trouverChemin(
+            Chambre chambre, int departX, int departY, int arriveeX, int arriveeY) {
+        int hauteur = chambre.getHauteur();
+        int largeur = chambre.getLargeur();
+        boolean[][] visitees = new boolean[hauteur][largeur];
+        int[][] precedentX = new int[hauteur][largeur];
+        int[][] precedentY = new int[hauteur][largeur];
+        int[][] file = new int[hauteur * largeur][2];
 
+        for (int y = 0; y < hauteur; y++) {
+            for (int x = 0; x < largeur; x++) {
+                precedentX[y][x] = -1;
+                precedentY[y][x] = -1;
+            }
+        }
+
+        int[] dx = {0, 0, -1, 1};
+        int[] dy = {-1, 1, 0, 0};
+        int debut = 0;
+        int fin = 0;
+
+        file[fin++] = new int[] {departX, departY};
+        visitees[departY][departX] = true;
+
+        while (debut < fin && !visitees[arriveeY][arriveeX]) {
+            int[] position = file[debut++];
+            for (int direction = 0; direction < dx.length; direction++) {
+                int x = position[0] + dx[direction];
+                int y = position[1] + dy[direction];
+
+                if (x < 0 || x >= largeur || y < 0 || y >= hauteur
+                        || visitees[y][x]
+                        || chambre.getGrille()[y][x] != Chambre.CASE_LIBRE) {
+                    continue;
+                }
+
+                visitees[y][x] = true;
+                precedentX[y][x] = position[0];
+                precedentY[y][x] = position[1];
+                file[fin++] = new int[] {x, y};
+            }
+        }
+
+        if (!visitees[arriveeY][arriveeX]) {
+            throw new IllegalStateException(
+                    "Aucun chemin accessible vers le questionnaire."
+            );
+        }
+
+        List<int[]> chemin = new ArrayList<>();
+        int x = arriveeX;
+        int y = arriveeY;
+        while (x != departX || y != departY) {
+            chemin.add(new int[] {x, y});
+            int precedent = precedentX[y][x];
+            y = precedentY[y][x];
+            x = precedent;
+        }
+        chemin.add(new int[] {departX, departY});
+        Collections.reverse(chemin);
+        return chemin;
+    }
+    private static void ajouterObstaclesAutourQuestionnaire(Chambre chambre) {
+        ZoneQuestionnaire zone = chambre.getZoneQuestionnaire();
+        int[] dx = {0, 0, -1, 1};
+        int[] dy = {-1, 1, 0, 0};
+
+        for (int i = 0; i < dx.length; i++) {
+            int x = zone.getX() + dx[i];
+            int y = zone.getY() + dy[i];
+
+            if (x >= 0 && x < chambre.getLargeur()
+                    && y >= 0 && y < chambre.getHauteur()
+                    && chambre.getGrille()[y][x] == Chambre.CASE_LIBRE) {
+                chambre.ajouterDecor(
+                        new Decor(TypeDecor.ARBRE_VERT, x, y)
+                );
+            }
+        }
+    }
     private static int[][] genererGrille(int taille, int variante) {
         
     	int[][] grille = new int[taille][taille];
@@ -405,8 +512,8 @@ public class ConstructeurChambres {
 
     public static void ajouterBossFinal(Chambre chambre) {
 
-    int px = chambre.getLargeur() - 2;
-    int py = chambre.getHauteur() - 2;
+    int px = chambre.getLargeur() - 4;
+    int py = chambre.getHauteur() - 4;
 
     // Faire apparaître la princesse
     chambre.placerPrincesse(px, py);
@@ -422,7 +529,7 @@ public class ConstructeurChambres {
         int py = chambre.getPrincesseY();
 
         // Zone de déplacement : à gauche et au-dessus de la princesse (jamais sur sa case)
-        Zone zone = new Zone(px - 4, py - 4, 4, 5);
+        Zone zone = new Zone(px - 8, py - 8, 17, 17);
 
         chambre.ajouterMonstre(new Chevalier(px - 1, py, zone));
     }

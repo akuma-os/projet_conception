@@ -715,7 +715,7 @@ public class LabyrinthePainter implements GamePainter {
             int offsetY =
                     (hauteurEcran - hauteurLabyrinthe) / 2;
 
-            // 1. Dessiner le fond adapté à la chambre
+            // Dessiner le fond adapté à la chambre
             dessinerFond(
                     crayon,
                     idChambre,
@@ -723,10 +723,10 @@ public class LabyrinthePainter implements GamePainter {
                     hauteurEcran
             );
 
-            // 2. Centrer le labyrinthe
+            // Centrer le labyrinthe
             crayon.translate(offsetX, offsetY);
 
-            // 3. Dessiner les sols et les murs
+            // Dessiner les sols et les murs
             dessinerTerrain(
                     crayon,
                     labyrinthe,
@@ -736,7 +736,7 @@ public class LabyrinthePainter implements GamePainter {
             // Dessiner les trous de la chambre volcanique
             dessinerTrous(crayon, chambreActuelle, tailleCase);
 
-            // 4. Dessiner les portes
+            // Dessiner les portes
             for (int y = 0; y < labyrinthe.getHauteur(); y++) {
                 for (int x = 0; x < labyrinthe.getLargeur(); x++) {
 
@@ -746,7 +746,7 @@ public class LabyrinthePainter implements GamePainter {
                 }
             }
 
-            // 5. Dessiner la zone de questionnaire
+            // Dessiner la zone de questionnaire
             if (chambreActuelle.getZoneQuestionnaire() != null) {
 
                 int zoneX =
@@ -763,35 +763,28 @@ public class LabyrinthePainter implements GamePainter {
                 );
             }
 
-            // 6. Dessiner les décors
+            // Dessiner les décors
             DecorPainter.dessiner(
                     crayon,
                     labyrinthe.getDecors(),
                     tailleCase
             );
 
-            // 7. Dessiner les ressources
+            // Dessiner les ressources
             RessourcePainter.dessiner(
                     crayon,
                     labyrinthe.getRessources(),
                     tailleCase
             );
 
-            // 9. Dessiner les monstres (sprites animés)
+            // Dessiner les monstres (sprites animés)
             monstrePainter.dessiner(
                     crayon,
                     labyrinthe,
                     tailleCase
             );
 
-            // 9. Dessiner le héros au premier plan
-            dessinerHeros(crayon, heros, tailleCase);
-            crayon.translate(-offsetX, -offsetY);
-            AfficherVie(crayon, heros, tailleCase);
-            AfficherQuantiteCristal(crayon,heros,tailleCase);
-            afficherInventaire(crayon, heros);
-            
-            // 10. Dessiner la princesse (dernière chambre)
+            // Dessiner la princesse (dernière chambre)
             if (chambreActuelle.aPrincesse()) {
                 PrincessePainter.dessiner(
                         crayon,
@@ -800,6 +793,15 @@ public class LabyrinthePainter implements GamePainter {
                         tailleCase
                 );
             }
+
+            // Dessiner le héros au premier plan
+            dessinerHeros(crayon, heros, tailleCase);
+            crayon.translate(-offsetX, -offsetY);
+            AfficherVie(crayon, heros, tailleCase);
+            AfficherQuantiteCristal(crayon,heros,tailleCase);
+            afficherInventaire(crayon, heros);
+            
+            
 
         } finally {
             

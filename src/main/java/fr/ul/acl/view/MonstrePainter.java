@@ -32,7 +32,7 @@ public class MonstrePainter {
     private static final double ECHELLE_FACILE = 3.0;
     private static final double ECHELLE_INTERMEDIAIRE = 2.0;
     private static final double ECHELLE_DIFFICILE = 3.0;
-    private static final double ECHELLE_CHEVALIER = 4.0;
+    private static final double ECHELLE_CHEVALIER = 2.5;
 
     private static final long VITESSE_ANIMATION = 150;
     // Les monstres bougent par à-coups : on garde l'animation de marche un moment

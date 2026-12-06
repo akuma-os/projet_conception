@@ -3,6 +3,7 @@ package fr.ul.acl.controller;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +13,7 @@ import fr.ul.acl.model.LabyrintheGame;
 import fr.ul.acl.view.LabyrinthePainter;
 
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import fr.ul.acl.model.Question;
 public class LabyrintheController implements GameController {
 
