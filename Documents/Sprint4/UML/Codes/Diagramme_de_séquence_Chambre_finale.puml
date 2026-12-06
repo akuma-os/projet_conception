@@ -16,72 +16,72 @@ participant LabyrinthePainter
 == Entrée dans la chambre finale ==
 
 Joueur -> LabyrintheGame : entrerDansChambreFinale()
-LabyrintheGame -> Labyrinthe : getChambreActuelle()
-Labyrinthe --> LabyrintheGame : Chambre 4
+LabyrintheGame -> Labyrinthe : changerChambre(3)
+Labyrinthe --> LabyrintheGame : chambre finale
 
-LabyrintheGame -> MissionFinale : demarrerMission()
-MissionFinale --> LabyrintheGame : mission démarrée
+LabyrintheGame -> Chambre : getMission()
+Chambre --> LabyrintheGame : MissionFinale
 
-== Apparition et élimination des monstres par vagues ==
+== Première vague ==
 
-loop Pour chaque vague de monstres
+LabyrintheGame -> LabyrintheGame : verifierVagues()
+LabyrintheGame -> Chambre : ajouter les monstres faciles
+Chambre --> LabyrintheGame : monstres ajoutés
 
-    MissionFinale -> Chambre : faireApparaitreVague(numeroVague)
-    Chambre --> MissionFinale : monstres apparus
+LabyrintheGame -> LabyrinthePainter : dessinerMonstres()
 
-    MissionFinale -> LabyrinthePainter : dessinerMonstres()
-    LabyrinthePainter --> MissionFinale : affichage actualisé
+loop Tant qu'il reste des monstres à éliminer
+    Joueur -> LabyrintheGame : evolve(ATTACK)
+    LabyrintheGame -> GestionnaireCombat : attaquerEtVerifierElimination()
+    GestionnaireCombat -> Monstre : recevoirDegats(1)
+    GestionnaireCombat --> LabyrintheGame : résultat de l'attaque
 
-    loop Tant qu'il reste des monstres dans la vague
-        Joueur -> LabyrintheGame : attaquer(monstre)
-        LabyrintheGame -> Heros : attaquer(monstre)
-        Heros -> GestionnaireCombat : attaquer(heros, monstre)
-        GestionnaireCombat -> Monstre : recevoirDegats(degats)
-        Monstre --> GestionnaireCombat : état du monstre
-
-        alt Monstre éliminé
-            GestionnaireCombat -> Chambre : retirerMonstre(monstre)
-            GestionnaireCombat -> MissionFinale : mettreAJourVague()
-        else Monstre encore vivant
-            GestionnaireCombat --> LabyrintheGame : continuerCombat()
-        end
+    alt Monstre éliminé
+        LabyrintheGame -> MissionFinale : enregistrerMonstreElimine(monstre)
     end
+end
 
-    MissionFinale -> MissionFinale : verifierVagueTerminee()
+== Vagues suivantes ==
 
+loop Jusqu'à élimination des trois groupes
+    LabyrintheGame -> LabyrintheGame : verifierVagues()
+
+    alt Groupe précédent éliminé
+        LabyrintheGame -> Chambre : ajouter la vague suivante
+        Chambre --> LabyrintheGame : nouveaux monstres
+        LabyrintheGame -> LabyrinthePainter : dessinerMonstres()
+    end
 end
 
 == Combat contre le chevalier ==
 
-MissionFinale -> Chambre : faireApparaitreChevalier()
-Chambre --> MissionFinale : chevalier apparu
+LabyrintheGame -> LabyrintheGame : verifierVagues()
+LabyrintheGame -> Chambre : ajouterBossFinal()
+Chambre --> LabyrintheGame : chevalier apparu
 
-MissionFinale -> LabyrinthePainter : dessinerChevalier()
-LabyrinthePainter --> MissionFinale : chevalier affiché
+LabyrintheGame -> LabyrinthePainter : dessinerMonstres()
 
 loop Tant que le chevalier n'est pas éliminé
-    Joueur -> LabyrintheGame : attaquer(chevalier)
-    LabyrintheGame -> Heros : attaquer(chevalier)
-    Heros -> GestionnaireCombat : attaquer(heros, chevalier)
-    GestionnaireCombat -> Chevalier : recevoirDegats(degats)
-    Chevalier --> GestionnaireCombat : état du chevalier
-    GestionnaireCombat -> GestionnaireCombat : verifierElimination(chevalier)
-end
+    Joueur -> LabyrintheGame : evolve(ATTACK)
+    LabyrintheGame -> GestionnaireCombat : attaquerEtVerifierElimination()
+    GestionnaireCombat -> Chevalier : recevoirDegats(1)
+    GestionnaireCombat --> LabyrintheGame : résultat de l'attaque
 
-GestionnaireCombat --> MissionFinale : chevalier éliminé
+    alt Chevalier éliminé
+        LabyrintheGame -> MissionFinale : enregistrerMonstreElimine(chevalier)
+    end
+end
 
 == Libération de la princesse ==
 
-MissionFinale -> MissionFinale : verifierObjectifFinal()
-MissionFinale --> LabyrintheGame : objectif final atteint
+LabyrintheGame -> MissionFinale : libererPrincesse()
 
-LabyrintheGame -> Princesse : liberer()
-Princesse --> LabyrintheGame : princesse libérée
-
-LabyrintheGame -> LabyrinthePainter : afficherPrincesse()
-LabyrinthePainter --> LabyrintheGame : princesse affichée
-
-LabyrintheGame -> LabyrintheGame : terminerPartie()
-LabyrintheGame -> LabyrinthePainter : afficherEcranVictoire()
-LabyrinthePainter --> Joueur : afficher victoire
+alt Conditions de la mission finale remplies
+    MissionFinale --> LabyrintheGame : true
+    LabyrintheGame -> LabyrintheGame : verifierMissionActuelle()
+    LabyrintheGame -> LabyrinthePainter : afficherEcranVictoire()
+    LabyrinthePainter --> Joueur : victoire affichée
+else Conditions non remplies
+    MissionFinale --> LabyrintheGame : false
+end
 @enduml

@@ -1,65 +1,81 @@
 @startuml
-title Sprint 4 - Combat et gestion des dégâts
+title Gestion du combat et des dégâts
 
 actor Joueur
-participant LabyrintheGame
-participant Heros
-participant GestionnaireCombat
-participant Monstre
-participant Inventaire
-participant Chambre
-participant Mission
+participant "LabyrintheGame" as Game
+participant "GestionnaireCombat" as Combat
+participant "Heros" as Heros
+participant "Monstre" as Monstre
 
 == Attaque du héros ==
 
-Joueur -> LabyrintheGame : demanderAttaque(monstre)
-LabyrintheGame -> Heros : attaquer(monstre)
-Heros -> GestionnaireCombat : attaquer(heros, monstre)
+Joueur -> Game : evolve(ATTACK)
+Game -> Game : detruireObstacleDevant()
 
-GestionnaireCombat -> Inventaire : verifierArme()
+alt Un obstacle est devant le héros
+    Game -> Game : detruireObstacle()
+else Aucun obstacle devant le héros
+    Game -> Game : attaquerMonstre()
+    loop Pour chaque monstre actif
+        Game -> Monstre : estElimine()
+        Monstre --> Game : false
+        Game -> Combat : estAPortee(Heros, Monstre)
+        Combat -> Heros : getX(), getY()
+        Combat -> Monstre : getX(), getY()
+        Combat --> Game : résultat
 
-alt Le héros possède une arme
-    Inventaire --> GestionnaireCombat : arme disponible
-    GestionnaireCombat -> GestionnaireCombat : calculerDegatsAvecArme()
-else Le héros ne possède pas d'arme
-    Inventaire --> GestionnaireCombat : aucune arme
-    GestionnaireCombat -> GestionnaireCombat : calculerDegatsNormaux()
+        alt Monstre à portée
+            Game -> Combat : attaquer(Heros, Monstre)
+            Combat -> Monstre : recevoirDegats(1)
+            Monstre -> Monstre : mettre à jour ses PV
+            break Une seule attaque par commande
+        else Monstre hors de portée
+            Game -> Game : examiner le monstre suivant
+        end
+    end
 end
 
-GestionnaireCombat -> Monstre : recevoirDegats(degats)
-Monstre -> Monstre : diminuerPointsDeVie(degats)
-Monstre --> GestionnaireCombat : estElimine()
+== Attaque des monstres ==
 
-alt Monstre éliminé
-    GestionnaireCombat -> Chambre : retirerMonstre(monstre)
-    Chambre --> GestionnaireCombat : monstre retiré
+Game -> Game : deplacerMonstres()
+Game -> Game : compteurTours++
 
-    GestionnaireCombat -> Mission : mettreAJourObjectif(monstre)
-    Mission -> Mission : verifierObjectif()
+alt compteurTours >= 5
+    loop Pour chaque monstre actif
+        Game -> Monstre : estElimine()
 
-    alt Objectif de mission atteint
-        Mission --> GestionnaireCombat : mission réussie
-        GestionnaireCombat --> LabyrintheGame : notifierMissionTerminee()
-    else Objectif non atteint
-        Mission --> GestionnaireCombat : mission en cours
+        alt Monstre déjà éliminé
+            Game -> Game : passer au monstre suivant
+        else Monstre actif
+            Game -> Combat : estAPortee(Heros, Monstre)
+
+            alt Monstre adjacent au héros
+                Game -> Combat : subitDegats(Heros, Monstre)
+                Combat -> Heros : getHealth()
+                Combat -> Heros : estInvincible()
+
+                alt Héros vivant et non invincible
+                    Combat -> Heros : recevoirCoupMonstre()
+                    Heros -> Heros : coupsMonstresRecus++
+
+                    alt 4e coup reçu
+                        Heros -> Heros : recevoirDegats(1)
+                        Heros -> Heros : activer invincibilité (1500 ms)
+                    else Moins de 4 coups reçus
+                        Heros -> Heros : activer invincibilité (1500 ms)
+                    end
+                else Héros mort ou invincible
+                    Combat --> Game : aucun dégât
+                end
+            else Monstre non adjacent
+                Game -> Monstre : agir(Heros, Labyrinthe)
+                Monstre -> Monstre : se déplacer
+            end
+        end
     end
 
-else Monstre encore vivant
-    Monstre --> GestionnaireCombat : points de vie restants
-    GestionnaireCombat --> LabyrintheGame : continuerCombat()
-end
-
-== Attaque du monstre ==
-
-opt Le monstre attaque le héros
-    Monstre -> GestionnaireCombat : attaquer(heros)
-    GestionnaireCombat -> GestionnaireCombat : calculerDegatsMonstre()
-    GestionnaireCombat -> Heros : recevoirDegats(degats)
-    Heros -> Heros : perdreCoeur()
-
-    Heros -> Heros : estVivant()
-    Heros --> GestionnaireCombat : état du héros
-
-    GestionnaireCombat --> LabyrintheGame : actualiserEtatCombat()
+    Game -> Game : compteurTours = 0
+else
+    Game -> Game : attendre le prochain tour
 end
 @enduml

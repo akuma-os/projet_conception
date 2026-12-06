@@ -1,0 +1,193 @@
+@startuml
+title Missions des quatre chambres et progression du joueur
+
+actor Joueur
+participant "LabyrintheGame" as Game
+participant "Labyrinthe" as Labyrinthe
+participant "Chambre" as Chambre
+participant "MissionDestructionObstacles" as M0
+participant "MissionEliminationMonstres" as M1
+participant "MissionVolcan" as M2
+participant "MissionFinale" as M3
+participant "GestionnaireProgression" as Progression
+participant "BanqueQuestions" as Banque
+participant "Questionnaire" as Questionnaire
+
+== Chambre 0 : Mission de destruction d'obstacles ==
+
+Joueur -> Game : evolve(commande)
+Game -> Game : verifierMissionActuelle()
+Game -> Chambre : getMission()
+Chambre --> Game : MissionDestructionObstacles
+
+Game -> M0 : verifierPosition(Heros, Chambre)
+Game -> M0 : estTerminee()
+M0 --> Game : résultat
+
+alt Mission non terminée
+    Game -> Game : poursuivre la destruction des obstacles
+else Mission terminée
+    Game -> Game : validerMissionActuelle()
+    Game -> Progression : validerMission()
+    Progression -> Progression : missionTerminee = true
+    Progression -> Progression : rendrePorteAccessible()
+    Progression -> Progression : porteAccessible = true
+    Progression -> Progression : zoneQuestionnaireAccessible = true
+
+    Game -> Chambre : rendrePorteAccessible()
+    Game -> Chambre : rendreZoneQuestionnaireAccessible()
+end
+
+== Chambre 1 : Mission d'élimination des monstres ==
+
+note over Joueur, Game
+  Après validation du questionnaire de la chambre 0,
+  le héros peut accéder à la chambre 1.
+end note
+
+== Chambre 2 : Mission Volcan ==
+
+note over Joueur, Game
+  Après validation du questionnaire de la chambre 1,
+  le héros peut accéder à la chambre 2.
+end note
+
+== Vérification des missions des chambres ==
+
+loop Pour chaque chambre visitée (ID 0 à 3)
+    Game -> Game : verifierMissionActuelle()
+    Game -> Chambre : getId()
+    Chambre --> Game : id de la chambre
+    Game -> Chambre : getMission()
+    Chambre --> Game : mission
+
+    alt Chambre 0
+        Game -> M0 : verifierPosition(Heros, Chambre)
+        Game -> M0 : estTerminee()
+        M0 --> Game : état de la mission
+
+    else Chambre 1
+        Game -> M1 : verifierEliminations(Chambre)
+        Game -> M1 : estTerminee()
+        M1 --> Game : état de la mission
+
+    else Chambre 2
+        note right of M2
+          La collecte et la perte des cristaux
+          mettent à jour la mission via :
+          enregistrerCristalCollecte()
+          retirerCristaux(1)
+        end note
+        Game -> M2 : estTerminee()
+        M2 --> Game : état de la mission
+
+    else Chambre 3
+        Game -> M3 : estTerminee()
+        M3 --> Game : état de la mission
+
+        alt Mission finale terminée
+            Game -> Game : victoire = true
+        else Mission finale non terminée
+            Game -> Game : poursuivre la mission finale
+        end
+    end
+
+    opt Mission des chambres 0, 1 ou 2 terminée
+        Game -> Progression : validerMission()
+        Progression --> Game : porte et zone questionnaire accessibles
+    end
+end
+
+== Déclenchement et validation des questionnaires ==
+
+loop Pour chaque chambre 0, 1 et 2
+    Game -> Game : verifierZoneQuestionnaire()
+    Game -> Chambre : estDansZoneQuestionnaire(x, y)
+    Chambre --> Game : résultat
+
+    alt Zone accessible et héros dans la zone
+        Game -> Progression : lancerQuestionnaire()
+        Progression -> Progression : getCategorieChambre()
+        Progression -> Banque : getQuestions(categorie)
+        Banque --> Progression : liste de questions
+        Progression -> Questionnaire : créer Questionnaire
+        Progression --> Game : questionnaire lancé
+        Game -> Game : questionnaireEnAttente = true
+
+        loop Jusqu'à réussite du questionnaire
+            Joueur -> Game : repondreQuestionnaire(reponse)
+            Game -> Progression : repondreQuestionnaire(reponse)
+            Progression -> Questionnaire : repondre(reponse)
+            Questionnaire --> Progression : résultat
+
+            alt Réponse correcte
+                Progression -> Progression : questionnaireReussi = true
+                Progression -> Progression : attribuerCle()
+                Progression -> Progression : cleObtenue = true
+                Progression --> Game : true
+            else Réponse incorrecte
+                Progression --> Game : false
+            end
+        end
+
+        Joueur -> Game : terminerQuestionnaire()
+        Game -> Game : questionnaireEnAttente = false
+    end
+end
+
+== Évolution entre les chambres ==
+
+loop Pour les chambres 0, 1 et 2
+    Joueur -> Game : se déplacer vers la porte
+    Game -> Game : verifierTransition()
+    Game -> Chambre : estPorte(x, y)
+    Chambre --> Game : résultat
+
+    alt Héros sur la porte
+        Game -> Progression : estQuestionnaireReussi()
+        Progression --> Game : true
+        Game -> Progression : autoriserTransition()
+        Progression --> Game : true
+
+        Game -> Progression : passerChambreSuivante()
+        Progression -> Progression : idChambreActuelle++
+        Progression -> Progression : reinitialiserProgressionChambre()
+        Progression --> Game : true
+
+        Game -> Labyrinthe : changerChambre(nouvelId)
+        Game -> Joueur : setPosition(1, 1)
+
+        opt Passage de la chambre 2 à la chambre 3
+            Game -> Game : resetInventaire()
+            note right of Game
+              Seuls les cristaux sont retirés
+              de l'inventaire.
+            end note
+        end
+
+        Game -> Game : questionnaireDeclenche = false
+        Game -> Game : questionnaireEnAttente = false
+
+    else Conditions non remplies
+        Game -> Game : rester dans la chambre actuelle
+    end
+end
+
+== Chambre 3 : Mission finale ==
+
+note over Joueur, M3
+  La chambre 3 ne possède ni questionnaire
+  ni passage vers une autre chambre.
+  La mission finale est détaillée dans
+  le diagramme de séquence dédié.
+end note
+
+Game -> M3 : estTerminee()
+M3 --> Game : mission terminée ?
+
+alt Mission finale terminée
+    Game -> Game : victoire = true
+else Mission finale non terminée
+    Game -> Game : continuer la mission finale
+end
+@enduml
