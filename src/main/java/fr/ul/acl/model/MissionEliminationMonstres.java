@@ -2,7 +2,7 @@ package fr.ul.acl.model;
 
 public class MissionEliminationMonstres extends Mission {
 
-    private static final int OBJECTIF_ZOMBIES = 2;
+    private static final int OBJECTIF_ZOMBIES = 10;
 
     private int zombiesElimines;
 

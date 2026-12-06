@@ -1,97 +1,147 @@
 @startuml
-title Sprint 4 - Collecte des ressources, pièges et gestion des vies
+title Collecte des ressources, pièges et gestion des vies
 
 actor Joueur
-participant LabyrintheGame
-participant Heros
-participant Chambre
-participant Ressource
-participant Inventaire
-participant Potion
-participant Piege
-participant Labyrinthe
-participant LabyrinthePainter
+participant "LabyrintheGame" as Game
+participant "Chambre" as Chambre
+participant "Heros" as Heros
+participant "Inventaire" as Inventaire
+participant "MissionVolcan" as Mission
+participant "GestionnaireProgression" as Progression
+participant "Labyrinthe" as Labyrinthe
 
-== Collecte d'une ressource ==
+== Interaction avec une ressource ==
 
-Joueur -> LabyrintheGame : seDeplacer()
-LabyrintheGame -> Chambre : verifierRessource(positionHeros)
-Chambre --> LabyrintheGame : ressource détectée
+Joueur -> Game : evolve(commande)
+Game -> Game : InteractionRessource()
+Game -> Heros : getX(), getY()
+Game -> Chambre : estCle(x,y)
+Chambre --> Game : clé ?
+Game -> Chambre : estRessource(x,y)
+Chambre --> Game : ressource
+Game -> Chambre : estPotionVie(x,y)
+Chambre --> Game : potion de vie ?
+Game -> Chambre : estPotionEmpoisonnee(x,y)
+Chambre --> Game : potion empoisonnée ?
+Game -> Chambre : estCristal(x,y)
+Chambre --> Game : cristal ?
+Game -> Chambre : estArme(x,y)
+Chambre --> Game : arme ?
 
-LabyrintheGame -> Heros : collecter(ressource)
-Heros -> Ressource : appliquerEffet(heros)
+alt Potion de vie ou arme et inventaire plein
+    Game -> Inventaire : estPlein()
+    Inventaire --> Game : true
+    Game --> Joueur : interaction refusée
+else Ressource collectable
+    Game -> Chambre : RetirerRessource(x,y)
+    Chambre --> Game : ressource retirée ?
 
-alt Ressource = Cristal
-    Ressource -> Inventaire : ajouterCristal()
-    Inventaire --> Heros : cristal ajouté
+    alt Ressource retirée
+        alt Clé
+            Game --> Joueur : clé touchée
+        else Cristal
+            Game -> Heros : ajouterCristal(1)
 
-else Ressource = Arme
-    Ressource -> Inventaire : ajouterArme()
-    Inventaire --> Heros : arme ajoutée
+            opt Chambre 2 et mission de type MissionVolcan
+                Game -> Chambre : getMission()
+                Chambre --> Game : mission
+                Game -> Mission : enregistrerCristalCollecte()
+                Game -> Inventaire : ajouterItem(type)
+            end
 
-else Ressource = Potion
-    Ressource -> Inventaire : ajouterPotion()
-    Inventaire --> Heros : potion ajoutée
+        else Potion de vie
+            Game -> Inventaire : ajouterItem(type)
 
-else Ressource dangereuse
-    Ressource -> Heros : recevoirDegats(degats)
-    Heros -> Heros : perdreCoeur()
-end
+        else Potion empoisonnée
+            Game -> Inventaire : retirerCristal()
+            Inventaire --> Game : cristal retiré ?
 
-LabyrintheGame -> LabyrinthePainter : actualiserAffichage()
+            alt Un cristal a été retiré
+                Game -> Heros : retirerCristal(1)
 
-== Utilisation d'une potion ==
+                opt Chambre 2 et mission de type MissionVolcan
+                    Game -> Chambre : getMission()
+                    Chambre --> Game : mission
+                    Game -> Mission : retirerCristaux(1)
+                end
+            else Aucun cristal dans l'inventaire
+                Game -> Heros : recevoirDegats(1)
+            end
 
-opt Le joueur utilise une potion
-    Joueur -> LabyrintheGame : utiliserPotion()
-    LabyrintheGame -> Heros : soigner()
-    Heros -> Inventaire : retirerPotion()
-
-    alt Potion disponible
-        Inventaire --> Heros : potion disponible
-        Heros -> Heros : restaurerPointsDeVie()
-        Heros --> LabyrintheGame : points de vie actualisés
-    else Aucune potion disponible
-        Inventaire --> Heros : aucune potion
-        Heros --> LabyrintheGame : soin impossible
+        else Arme
+            Game -> Inventaire : ajouterItem(type)
+        end
+    else Ressource non retirée
+        Game --> Joueur : aucune interaction
     end
 end
 
-== Déclenchement d'un piège ==
+== Utilisation d'un objet ==
 
-opt Le héros entre sur une case piège
-    Joueur -> LabyrintheGame : seDeplacer()
-    LabyrintheGame -> Chambre : verifierPiege(positionHeros)
-    Chambre --> LabyrintheGame : piège détecté
+Joueur -> Game : utiliserItem(index)
+Game -> Inventaire : getRessource(index)
+Inventaire --> Game : type de ressource
 
-    LabyrintheGame -> Piege : declencher(heros, chambre)
-    Piege -> Heros : recevoirDegats(degats)
-    Heros -> Heros : perdreCoeur()
+alt Potion et héros blessé
+    Game -> Heros : getHealth()
+    Heros --> Game : points de vie
+    Game -> Heros : soigner(1)
+    Game -> Inventaire : retirerIndexItem(index)
+else Arme
+    Game -> Inventaire : retirerIndexItem(index)
+else Potion empoisonnée
+    Game -> Inventaire : retirerIndexItem(index)
+else Autre objet ou potion inutile
+    Game -> Game : aucune action
 end
 
-== Vérification des points de vie ==
+== Chute dans un trou ==
 
-LabyrintheGame -> Heros : estVivant()
-Heros --> LabyrintheGame : état du héros
+Game -> Game : verifierChuteDansTrou()
+Game -> Chambre : getId()
+Chambre --> Game : identifiant
 
-alt Le héros possède encore des points de vie
-    LabyrintheGame -> LabyrinthePainter : actualiserCoeurs()
-    LabyrinthePainter --> LabyrintheGame : affichage actualisé
-    LabyrintheGame --> Joueur : continuer la partie
+alt Chambre 2
+    Game -> Chambre : estTrou(x,y)
+    Chambre --> Game : héros dans un trou ?
 
-else Tous les points de vie sont perdus
-    LabyrintheGame -> LabyrinthePainter : actualiserCoeurs()
-    LabyrinthePainter --> LabyrintheGame : aucun cœur restant
-
-    alt Chambre actuelle différente de la première
-        LabyrintheGame -> Labyrinthe : retournerChambrePrecedente()
-        Labyrinthe --> LabyrintheGame : chambre précédente
-        LabyrintheGame -> Heros : replacerPositionInitiale()
-        LabyrintheGame --> Joueur : retour à la chambre précédente
-
-    else Le héros est dans la première chambre
-        LabyrintheGame -> LabyrintheGame : terminerPartie()
-        LabyrintheGame --> Joueur : afficher écran de défaite
+    alt Héros dans un trou
+        Game -> Heros : setPosition(1,1)
+        Game -> Heros : recevoirDegats(1)
+        Heros -> Heros : vérifier invincibilité
+        Heros -> Heros : diminuer les PV si dégâts acceptés
+    else Héros hors du trou
+        Game -> Game : continuer
     end
+else Autre chambre
+    Game -> Game : aucune vérification de trou
+end
+
+== Vérification de la mort ==
+
+Game -> Game : verifierHeroMort()
+Game -> Heros : getHealth()
+Heros --> Game : points de vie
+
+alt PV supérieurs à 0
+    Game -> Game : continuer la partie
+else PV égaux à 0
+    Game -> Labyrinthe : getChambreActuelle()
+    Labyrinthe --> Game : chambre actuelle
+    Game -> Chambre : getId()
+    Chambre --> Game : idChambre
+
+    Game -> Game : nouvelId = max(0, idChambre - 1)
+    Game -> Progression : revenirApresMort(nouvelId)
+    Progression -> Progression : mettre à jour l'id de chambre
+    Progression -> Progression : conserver mission validée
+    Progression -> Progression : réinitialiser questionnaire
+    Progression --> Game : progression mise à jour
+
+    Game -> Labyrinthe : changerChambre(nouvelId)
+    Game -> Heros : setPosition(1,1)
+    Game -> Heros : soigner(4)
+    Game -> Game : questionnaireDeclenche = false
+    Game -> Game : questionnaireEnAttente = false
 end
 @enduml
