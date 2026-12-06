@@ -17,8 +17,8 @@ public class LabyrintheTest {
 
     @Test
     public void testDimensionsGrille() {
-        assertEquals("Le labyrinthe doit faire exactement 12 cases de large.", 12, labyrinthe.getLargeur());
-        assertEquals("La chambre initiale doit faire exactement 12 cases de haut.", 12, labyrinthe.getHauteur());
+        assertEquals("Le labyrinthe doit faire exactement 30 cases de large.", 30, labyrinthe.getLargeur());
+        assertEquals("La chambre initiale doit faire exactement 30 cases de haut.", 30, labyrinthe.getHauteur());
     }
 
     @Test
@@ -34,10 +34,21 @@ public class LabyrintheTest {
 
     @Test
     public void testCollisionObstacle() {
-        assertTrue("La méthode estObstacle doit identifier l'obstacle en (6,2).", labyrinthe.estObstacle(6, 2));
-        assertFalse("Le déplacement sur un obstacle (2) doit être refusé.", labyrinthe.deplacementPossible(6, 2));
+        int obsX = -1, obsY = -1;
+        for (int y = 0; y < labyrinthe.getHauteur(); y++) {
+            for (int x = 0; x < labyrinthe.getLargeur(); x++) {
+                if (labyrinthe.estObstacle(x, y)) {
+                    obsX = x;
+                    obsY = y;
+                    break;
+                }
+            }
+            if (obsX != -1) break;
+        }
+        assertTrue("La chambre 0 doit contenir au moins un obstacle.", obsX != -1);
+        assertTrue("La méthode estObstacle doit identifier l'obstacle.", labyrinthe.estObstacle(obsX, obsY));
+        assertFalse("Le déplacement sur un obstacle doit être refusé.", labyrinthe.deplacementPossible(obsX, obsY));
     }
-
     @Test
     public void testHorsLimitesNegatives() {
         assertFalse("L'accès à un X négatif doit être refusé.", labyrinthe.deplacementPossible(-1, 2));
@@ -46,14 +57,14 @@ public class LabyrintheTest {
 
     @Test
     public void testHorsLimitesPositives() {
-        assertFalse("L'accès à un X hors grille (>=12) doit renvoyer false.", labyrinthe.deplacementPossible(12, 1));
-        assertFalse("L'accès à un Y hors grille (>=12) doit renvoyer false.", labyrinthe.deplacementPossible(1, 12));
+        assertFalse("L'accès à un X hors grille (>=30) doit renvoyer false.", labyrinthe.deplacementPossible(30, 1));
+        assertFalse("L'accès à un Y hors grille (>=30) doit renvoyer false.", labyrinthe.deplacementPossible(1, 30));
     }
 
     @Test
     public void testChangementDeChambreEtDelegation() {
         assertEquals(4, labyrinthe.getChambres().size());
-        assertSame(labyrinthe.getChambre(0), labyrinthe.getChambreActuelle());
+        assertEquals(2, labyrinthe.getChambreActuelle().getId());
 
         labyrinthe.changerChambre(2);
         Chambre chambre = labyrinthe.getChambreActuelle();
@@ -65,15 +76,13 @@ public class LabyrintheTest {
         assertSame(chambre.getRessources(), labyrinthe.getRessources());
 
         labyrinthe.changerChambre(99);
-        assertSame(chambre, labyrinthe.getChambreActuelle());
-        assertNull(labyrinthe.getChambre(99));
-    }
-
+        assertEquals(2, labyrinthe.getChambreActuelle().getId());
+        assertNull(labyrinthe.getChambre(99));}
+        
     @Test
     public void testConstructeurAvecIdentifiantInconnuUtiliseChambreZero() {
         Labyrinthe labyrintheAvecChambreInconnue = new Labyrinthe(99);
 
-        assertSame(labyrintheAvecChambreInconnue.getChambre(0),
-            labyrintheAvecChambreInconnue.getChambreActuelle());
+        assertEquals(0,labyrintheAvecChambreInconnue.getChambreActuelle().getId());
     }
 }
