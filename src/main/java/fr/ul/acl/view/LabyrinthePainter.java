@@ -667,6 +667,87 @@ public class LabyrinthePainter implements GamePainter {
 
         crayon.setFont(anciennePolice);
         }
+    
+    
+    private void afficherEcranVictoire(Graphics2D crayon, int largeur, int hauteur) {
+
+        // Fond sombre semi-transparent
+        crayon.setColor(new Color(0, 0, 0, 190));
+        crayon.fillRect(0, 0, largeur, hauteur);
+
+        // Panneau central
+        int panneauLargeur = 460;
+        int panneauHauteur = 340;
+        int panneauX = (largeur - panneauLargeur) / 2;
+        int panneauY = (hauteur - panneauHauteur) / 2;
+
+        crayon.setColor(new Color(255, 248, 230));
+        crayon.fillRoundRect(panneauX, panneauY,
+                panneauLargeur, panneauHauteur, 30, 30);
+
+        crayon.setColor(new Color(218, 165, 32));
+        crayon.setStroke(new java.awt.BasicStroke(4));
+        crayon.drawRoundRect(panneauX, panneauY,
+                panneauLargeur, panneauHauteur, 30, 30);
+
+        // Titre
+        crayon.setColor(new Color(180, 125, 20));
+        crayon.setFont(new Font("Serif", Font.BOLD, 38));
+
+        String titre = "VICTOIRE !";
+        FontMetrics fmTitre = crayon.getFontMetrics();
+        crayon.drawString(titre,
+                panneauX + (panneauLargeur - fmTitre.stringWidth(titre)) / 2,
+                panneauY + 55);
+
+        // Message
+        crayon.setColor(new Color(70, 50, 40));
+        crayon.setFont(new Font("SansSerif", Font.BOLD, 20));
+
+        String message = "Tu as sauvé la princesse !";
+        FontMetrics fmMessage = crayon.getFontMetrics();
+        crayon.drawString(message,
+                panneauX + (panneauLargeur - fmMessage.stringWidth(message)) / 2,
+                panneauY + 95);
+
+        // Dessin des personnages
+        int tailleSprite = 200;
+        int yPersonnages = panneauY + 125;
+
+        // Héros : première frame de son sprite
+        if (idleSheet != null) {
+            crayon.drawImage(idleSheet,
+                    panneauX + 105, yPersonnages,
+                    panneauX + 105 + tailleSprite,
+                    yPersonnages + tailleSprite,
+                    0, 0, IDLE_FRAME_WIDTH, IDLE_FRAME_HEIGHT,
+                    null);
+        }
+
+        // Princesse : repère graphique indépendant
+        Graphics2D princesseGraphics = (Graphics2D) crayon.create();
+        try {
+            int tailleCasePrincesse = 90;
+            princesseGraphics.translate(panneauX + 265, yPersonnages);
+
+            PrincessePainter.dessiner(
+                    princesseGraphics, 0, 0, tailleCasePrincesse);
+        } finally {
+            princesseGraphics.dispose();
+        }
+
+        // Message final
+        // Message final
+        crayon.setColor(new Color(180, 125, 20));
+        crayon.setFont(new Font("Serif", Font.BOLD, 24));
+
+        String felicitation = "Jeu Terminé! ";
+        FontMetrics fmFelicitation = crayon.getFontMetrics();
+        crayon.drawString(felicitation,
+                panneauX + (panneauLargeur - fmFelicitation.stringWidth(felicitation)) / 2,
+                panneauY + 285);
+    }
+
 
     // =====================================================
     // 15. DESSIN DU LABYRINTHE
@@ -677,7 +758,12 @@ public class LabyrinthePainter implements GamePainter {
         Graphics2D crayon = (Graphics2D) im.getGraphics();
 
         try {
-
+            // Si la mission finale est terminée,
+            // afficher uniquement l'écran de victoire.
+            if (game.isFinished()) {
+                afficherEcranVictoire(crayon, im.getWidth(), im.getHeight());
+                return;
+            }
             crayon.setRenderingHint(
                     RenderingHints.KEY_INTERPOLATION,
                     RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
@@ -763,35 +849,27 @@ public class LabyrinthePainter implements GamePainter {
                 );
             }
 
-            // 6. Dessiner les décors
+            // Dessiner les décors
             DecorPainter.dessiner(
                     crayon,
                     labyrinthe.getDecors(),
                     tailleCase
             );
 
-            // 7. Dessiner les ressources
+            //  Dessiner les ressources
             RessourcePainter.dessiner(
                     crayon,
                     labyrinthe.getRessources(),
                     tailleCase
             );
 
-            // 9. Dessiner les monstres (sprites animés)
+            //  Dessiner les monstres (sprites animés)
             monstrePainter.dessiner(
                     crayon,
                     labyrinthe,
                     tailleCase
             );
-
-            // 9. Dessiner le héros au premier plan
-            dessinerHeros(crayon, heros, tailleCase);
-            crayon.translate(-offsetX, -offsetY);
-            AfficherVie(crayon, heros, tailleCase);
-            AfficherQuantiteCristal(crayon,heros,tailleCase);
-            afficherInventaire(crayon, heros);
-            
-            // 10. Dessiner la princesse (dernière chambre)
+             // Dessiner la princesse (dernière chambre)
             if (chambreActuelle.aPrincesse()) {
                 PrincessePainter.dessiner(
                         crayon,
@@ -799,7 +877,17 @@ public class LabyrinthePainter implements GamePainter {
                         chambreActuelle.getPrincesseY(),
                         tailleCase
                 );
-            }
+            } 
+
+            // Dessiner le héros au premier plan
+            dessinerHeros(crayon, heros, tailleCase);
+            crayon.translate(-offsetX, -offsetY);
+            AfficherVie(crayon, heros, tailleCase);
+            AfficherQuantiteCristal(crayon,heros,tailleCase);
+            afficherInventaire(crayon, heros);
+
+
+
 
         } finally {
             

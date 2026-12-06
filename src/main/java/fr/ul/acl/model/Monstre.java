@@ -43,7 +43,7 @@ public abstract class Monstre {
     }
 
     
-    private boolean deplacer(int dx, int dy,
+     private boolean deplacer(int dx, int dy,
                          Labyrinthe labyrinthe, Heros heros) {
 
         int nouvelX = positionX + dx;
@@ -52,7 +52,10 @@ public abstract class Monstre {
         if (zoneDeplacement.contient(nouvelX, nouvelY)
                 && labyrinthe.deplacementPossible(nouvelX, nouvelY)
                 && !labyrinthe.estOccupeeParMonstre(nouvelX, nouvelY)
-                && !(nouvelX == heros.getX() && nouvelY == heros.getY())) {
+                && !(nouvelX == heros.getX() && nouvelY == heros.getY())
+                && !(labyrinthe.getChambreActuelle().aPrincesse()
+                    && nouvelX == labyrinthe.getChambreActuelle().getPrincesseX()
+                    && nouvelY == labyrinthe.getChambreActuelle().getPrincesseY())) {
 
             positionX = nouvelX;
             positionY = nouvelY;
