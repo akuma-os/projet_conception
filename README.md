@@ -91,6 +91,7 @@ Elle intègre notamment :
 
 Cette version représente l'aboutissement du développement réalisé pendant les quatre sprints et propose un parcours complet reposant sur l'exploration, les missions, les questionnaires et les combats.
 
+[Voir la démonstration du jeu — Sprint 4](Videos/Video_Demo_Sprint4.mp4)
 ---
 
 ## Crédits graphiques
@@ -141,6 +142,15 @@ Depuis la racine du projet, exécutez :
 
 ```sh
 mvn test
+```
+Ou des tests individuels 
+```sh
+mvn -Dtest=TestProgression test
+mvn -Dtest=HerosTest test
+mvn -Dtest=LabyrintheTest test
+mvn -Dtest=MonstretTest test
+mvn -Dtest=CombatTest test
+
 ```
 
 Cette commande compile le projet et exécute les tests unitaires.
