@@ -47,7 +47,7 @@ public class HerosTest {
 
     @Test
     public void testPositionInchangeeSiHorsLimitesPositives() {
-        heros.deplacer(15, 0, labyrinthe);
+        heros.deplacer(35, 0, labyrinthe);
         assertEquals("Le héros ne doit pas sortir des limites droites de la grille.", 1, heros.getX());
         assertEquals("La coordonnée Y doit rester intacte.", 1, heros.getY());
     }
