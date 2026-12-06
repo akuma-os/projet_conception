@@ -7,7 +7,7 @@ public class Labyrinthe {
     private Chambre chambreActuelle;
 
     public Labyrinthe() {
-        this(3);
+        this(0);
     }
 
     public Labyrinthe(int idChambreInitiale) {

@@ -3,7 +3,7 @@ package fr.ul.acl;
 import static org.junit.Assert.*;
 import org.junit.Before;
 import org.junit.Test;
-
+import java.util.ArrayList;
 import engine.Cmd;
 import fr.ul.acl.model.*;
 
