@@ -55,7 +55,7 @@ public class TestProgression {
 
         assertFalse(mission.estTerminee());
 
-        // Éliminer 2 zombies dans la chambre 1
+        // Eliminer 2 zombies dans la chambre 1
         int zombiesTues = 0;
         for (Monstre m : chambre1.getMonstres()) {
             if (m instanceof Zombie && zombiesTues < 2) {
@@ -76,7 +76,7 @@ public class TestProgression {
         assertTrue(chambre2.getMission() instanceof MissionVolcan);
         MissionVolcan mission = (MissionVolcan) chambre2.getMission();
 
-        // 1. Tester la chute dans un trou (piège volcanique)
+        //chute trou
         int trouX = -1, trouY = -1;
         for (int y = 0; y < chambre2.getHauteur(); y++) {
             for (int x = 0; x < chambre2.getLargeur(); x++) {
@@ -97,7 +97,7 @@ public class TestProgression {
         assertEquals("Le héros doit être replacé en X=1 après chute.", 1, heros.getX());
         assertEquals("Le héros doit être replacé en Y=1 après chute.", 1, heros.getY());
 
-        // 2. Tester la collecte des 5 cristaux
+        // mission :collecte 5 cristaux
         for (int i = 0; i < 5; i++) {
             chambre2.getGrille()[2][2] = Chambre.CASE_LIBRE;
             chambre2.ajouterRessource(new Ressource(TypeRessource.CRISTAL_ROUGE,2,2));
@@ -114,11 +114,11 @@ public class TestProgression {
         labyrinthe.changerChambre(0);
         Chambre chambre = labyrinthe.getChambreActuelle();
 
-        // Blesser le héros (4 PV -> 3 PV)
+        // dégat (4 PV -> 3 PV)
         heros.recevoirDegats(1);
         assertEquals(3, heros.getHealth());
 
-        // Placer et ramasser une potion de vie
+        //Placer et ramasser une potion de vie
         chambre.getGrille()[2][2] = Chambre.CASE_LIBRE;
         chambre.ajouterRessource(new Ressource(TypeRessource.POTION,2,2));
         heros.setPosition(2, 2);
@@ -127,12 +127,12 @@ public class TestProgression {
         assertEquals("La potion doit être ajoutée dans l'inventaire.", 1, heros.getInventaire().getTailleInventaire());
         assertEquals(TypeRessource.POTION, heros.getInventaire().getRessource(0));
 
-        // Utiliser la potion : soigne de 1 PV (3 -> 4) et libère l'emplacement
+        // Utilise la potion : soigne de 1 PV (3 -> 4) et libère l'emplacement
         game.utiliserItem(0);
         assertEquals("La potion doit restaurer 1 PV.", 4, heros.getHealth());
         assertEquals("La potion consommée doit être retirée de l'inventaire.", 0, heros.getInventaire().getTailleInventaire());
 
-        // Placer et ramasser une arme
+        //Placer et ramasser une arme
         chambre.getGrille()[2][3] = Chambre.CASE_LIBRE;
         chambre.ajouterRessource(new Ressource(TypeRessource.ARME,2,3));
         heros.setPosition(2, 3);
