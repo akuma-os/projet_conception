@@ -219,8 +219,17 @@ public class GestionnaireProgression {
 
         idChambreActuelle = nouvelIdChambre;
 
-        // Tout recommencer dans cette chambre
-        reinitialiserProgressionChambre();
+        // La mission avait déjà été accomplie pour accéder
+        // à la chambre suivante : on conserve sa validation.
+        missionTerminee = true;
+
+        // La porte et la zone du questionnaire restent accessibles.
+        porteAccessible = true;
+        zoneQuestionnaireAccessible = true;
+
+        // Le questionnaire doit être repassé.
+        questionnaireReussi = false;
+        questionnaireActuel = null;
     }
     // =====================================================
     // GETTERS

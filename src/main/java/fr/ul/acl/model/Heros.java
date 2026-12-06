@@ -6,6 +6,7 @@ public class Heros {
     private int x;
     private int y;
     private int  health = 4;
+    private int coupsMonstresRecus = 0;
     private int cristalCounter = 0;
     private final Inventaire inventaire = new Inventaire(8);
     private static final long DUREE_INVINCIBILITE = 1500;
@@ -97,5 +98,19 @@ public class Heros {
     	health = Math.max(0, health - degats);
         herosInvincible(DUREE_INVINCIBILITE);
     }    
+    public void recevoirCoupMonstre() {
+        if (estInvincible() || health ==0) {
+            return;
+        }
+        coupsMonstresRecus++;
+
+        if (coupsMonstresRecus ==4){
+            coupsMonstresRecus =0;
+            recevoirDegats(1);
+        }
+        else {
+            herosInvincible(DUREE_INVINCIBILITE);
+        }
+    }
    
 }
